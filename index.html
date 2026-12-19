@@ -240,14 +240,14 @@
             </div>
 
             <!-- Save / Warning Flash Banner -->
-            <div id="result-banner" class="absolute inset-x-0 top-12 flex justify-center pointer-events-none opacity-0 scale-95 transition-all duration-300">
-              <div id="result-banner-inner" class="px-5 py-1.5 rounded-xl bg-gold-500 text-obsidian-950 font-black text-sm sm:text-base shadow-2xl border-2 border-white">
+            <div id="result-banner" class="absolute inset-x-0 top-10 sm:top-12 flex justify-center pointer-events-none opacity-0 scale-95 transition-all duration-300 px-2">
+              <div id="result-banner-inner" class="px-3 sm:px-5 py-1 sm:py-1.5 rounded-xl bg-gold-500 text-obsidian-950 font-black text-xs sm:text-base shadow-2xl border-2 border-white">
                 나이스 세이브! (SAVE!)
               </div>
             </div>
 
-            <!-- Top-Right TP16 Minimap -->
-            <div class="absolute top-3 right-3 w-28 sm:w-36 rounded-xl overflow-hidden bg-obsidian-950/90 border border-obsidian-600 shadow-2xl pointer-events-none">
+            <!-- Top-Right TP16 Minimap (Hidden on mobile so it never blocks the pitch) -->
+            <div class="hidden sm:block absolute top-3 right-3 w-28 sm:w-36 rounded-xl overflow-hidden bg-obsidian-950/90 border border-obsidian-600 shadow-2xl pointer-events-none">
               <div class="px-2 py-0.5 bg-obsidian-900 border-b border-obsidian-700 flex items-center justify-between">
                 <span class="text-[9px] font-black text-slate-200">TP16 미니맵</span>
                 <span class="text-[8px] font-bold text-gold-400">TOP</span>
