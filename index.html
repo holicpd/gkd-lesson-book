@@ -7,23 +7,22 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             obsidian: {
-              950: '#070b14',
+              950: '#060b14',
               900: '#0b1120',
-              800: '#111a2e',
-              700: '#1a2640',
-              600: '#243454'
+              800: '#131d33',
+              700: '#1e2c4a',
+              600: '#2d3f66'
             },
             gold: {
-              400: '#facc15',
-              500: '#f5c518',
-              600: '#d4a30d'
+              400: '#f5c518',
+              300: '#fde047'
             }
           },
           fontFamily: {
@@ -36,218 +35,166 @@
   <style>
     body {
       font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-      background-color: #0b1120;
-      color: #e2e8f0;
+      background-color: #060b14;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    /* Custom Scrollbar for Dark Dashboard */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b1120;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #243454;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334a77;
-    }
-
-    /* Smooth range slider */
-    input[type="range"].studio-slider {
+    input[type="range"].timeline-slider {
       -webkit-appearance: none;
       appearance: none;
-      height: 6px;
+      height: 7px;
       border-radius: 9999px;
-      background: #1a2640;
+      background: #1e2c4a;
       outline: none;
     }
-    input[type="range"].studio-slider::-webkit-slider-thumb {
+    input[type="range"].timeline-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       background: #f5c518;
-      border: 2px solid #0b1120;
-      box-shadow: 0 0 10px rgba(245, 197, 24, 0.6);
+      border: 3px solid #0b1120;
+      box-shadow: 0 0 10px rgba(245, 197, 24, 0.55);
       cursor: pointer;
+    }
+    input[type="range"].timeline-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f5c518;
+      border: 3px solid #0b1120;
+      box-shadow: 0 0 10px rgba(245, 197, 24, 0.55);
+      cursor: pointer;
+    }
+    .tab-panel {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- =================================================================== -->
-  <!-- TOP NAVIGATION BAR (BELLASION Style)                                -->
-  <!-- =================================================================== -->
-  <header class="sticky top-0 z-40 bg-obsidian-950/95 backdrop-blur-md border-b border-obsidian-700/80">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo -->
-      <div class="flex items-center gap-6 min-w-0">
-        <div class="flex items-center gap-2.5 shrink-0">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20">
-            <span class="text-obsidian-950 font-black text-xs">GK</span>
-          </div>
-          <span class="font-black text-lg tracking-wider text-gold-500">GK.D STUDIO</span>
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-obsidian-900/95 backdrop-blur-md border-b border-obsidian-700/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gold-400 text-obsidian-950 font-black text-sm flex items-center justify-center shrink-0 shadow">
+          GK
         </div>
-
-        <!-- Primary Nav Tabs -->
-        <nav class="hidden md:flex items-center gap-1 h-16">
-          <button type="button" onclick="switchTab('studio')" data-tab="studio" class="nav-tab px-3.5 h-full flex items-center text-sm font-bold text-gold-500 border-b-2 border-gold-500 transition cursor-pointer">
-            전술 시뮬레이터
-          </button>
-          <button type="button" onclick="switchTab('editor')" data-tab="editor" class="nav-tab px-3.5 h-full flex items-center text-sm font-medium text-slate-400 hover:text-white border-b-2 border-transparent transition cursor-pointer">
-            레슨 제작실
-          </button>
-          <button type="button" onclick="switchTab('checklist')" data-tab="checklist" class="nav-tab px-3.5 h-full flex items-center text-sm font-medium text-slate-400 hover:text-white border-b-2 border-transparent transition cursor-pointer">
-            훈련 체크리스트
-          </button>
-          <button type="button" onclick="switchTab('family')" data-tab="family" class="nav-tab px-3.5 h-full flex items-center text-sm font-medium text-slate-400 hover:text-white border-b-2 border-transparent transition cursor-pointer">
-            가족 공유함
-          </button>
-        </nav>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black tracking-wide text-gold-400 truncate">
+            GK.D STUDIO
+          </h1>
+          <p class="text-[10px] sm:text-xs text-slate-400 truncate hidden sm:block">
+            1번 김도윤 · 골키퍼 전술 영상북 대시보드
+          </p>
+        </div>
       </div>
 
-      <!-- Right Actions -->
-      <div class="flex items-center gap-3 shrink-0">
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-obsidian-800 border border-obsidian-600 text-[11px] font-bold text-emerald-400">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           PARIS 13 ATLETICO U13
         </span>
-        <button id="btn-mode-toggle" type="button" onclick="toggleAdminMode()" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-slate-300 font-bold text-xs transition cursor-pointer">
+        <button
+          id="btn-mode-toggle"
+          type="button"
+          onclick="openModeAction()"
+          class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-slate-300 font-bold text-xs transition cursor-pointer"
+        >
           가족 모드 (잠금)
-        </button>
-        <button id="btn-new-lesson" type="button" onclick="openAddLessonModal()" class="hidden px-3.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-black text-xs sm:text-sm transition cursor-pointer">
-          + 새 레슨 제작
         </button>
       </div>
     </div>
 
-    <!-- Mobile Tab Bar -->
-    <div class="flex md:hidden border-t border-obsidian-800 px-2 overflow-x-auto">
-      <button type="button" onclick="switchTab('studio')" data-tab="studio" class="nav-tab flex-1 py-2.5 px-3 text-xs font-bold text-gold-500 border-b-2 border-gold-500 whitespace-nowrap">전술 시뮬레이터</button>
-      <button type="button" onclick="switchTab('editor')" data-tab="editor" class="nav-tab flex-1 py-2.5 px-3 text-xs font-medium text-slate-400 border-b-2 border-transparent whitespace-nowrap">레슨 제작실</button>
-      <button type="button" onclick="switchTab('checklist')" data-tab="checklist" class="nav-tab flex-1 py-2.5 px-3 text-xs font-medium text-slate-400 border-b-2 border-transparent whitespace-nowrap">체크리스트</button>
-      <button type="button" onclick="switchTab('family')" data-tab="family" class="nav-tab flex-1 py-2.5 px-3 text-xs font-medium text-slate-400 border-b-2 border-transparent whitespace-nowrap">가족 공유함</button>
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 flex items-center gap-1 sm:gap-4 overflow-x-auto border-t border-obsidian-800/80">
+      <button type="button" data-tab="studio" onclick="switchTab('studio')" class="nav-tab px-3 py-2.5 text-xs sm:text-sm font-black border-b-2 border-gold-400 text-gold-400 whitespace-nowrap cursor-pointer">
+        전술 시뮬레이터
+      </button>
+      <button type="button" data-tab="editor" onclick="switchTab('editor')" class="nav-tab px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+        레슨 제작실
+      </button>
+      <button type="button" data-tab="checklist" onclick="switchTab('checklist')" class="nav-tab px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+        체크리스트
+      </button>
+      <button type="button" data-tab="share" onclick="switchTab('share')" class="nav-tab px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer">
+        가족 공유함
+      </button>
     </div>
   </header>
 
-  <!-- =================================================================== -->
-  <!-- MAIN DASHBOARD BODY                                                 -->
-  <!-- =================================================================== -->
-  <main class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-
-    <!-- Page Title Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">골키퍼 영상북 스튜디오</h1>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase border border-gold-500/50 text-gold-400 bg-gold-500/10">
-            NO.1 KIM DOYUN
-          </span>
-        </div>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">
-          U13 유소년 골키퍼 전술 분석 · 슛 전의 판단과 수비 반차단 각도를 시뮬레이션으로 직접 제작하고 관리합니다.
-        </p>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="text-slate-400">자동 저장 활성화됨</span>
-        <button type="button" onclick="exportBackupJson()" class="px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-slate-200 font-bold transition cursor-pointer">
-          데이터 백업
-        </button>
-      </div>
-    </div>
-
-    <!-- Top Summary Card (Like BELLASION Portfolio Card) -->
-    <section class="bg-obsidian-800 rounded-2xl border border-obsidian-700 p-4 sm:p-5 shadow-xl">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 divide-y lg:divide-y-0 lg:divide-x divide-obsidian-700/80">
-        <div class="space-y-1">
-          <p class="text-xs font-medium text-slate-400">총 등록 레슨</p>
-          <p id="stat-total-lessons" class="text-2xl sm:text-3xl font-black text-white">2 <span class="text-sm font-bold text-slate-400">챕터</span></p>
-          <p class="text-[11px] text-slate-500">기본 전술 + 추가 레슨 합산</p>
-        </div>
-
-        <div class="pt-3 lg:pt-0 lg:pl-6 space-y-1">
-          <p class="text-xs font-medium text-slate-400">김도윤 확인 도장</p>
-          <p id="stat-stamps" class="text-2xl sm:text-3xl font-black text-emerald-400">0 <span class="text-sm font-bold text-emerald-400/70">/ 2</span></p>
-          <p class="text-[11px] text-slate-500">시청 완료 및 도장 인증</p>
-        </div>
-
-        <div class="pt-3 lg:pt-0 lg:pl-6 space-y-1">
-          <p class="text-xs font-medium text-slate-400">체크리스트 달성률</p>
-          <p id="stat-checklist" class="text-2xl sm:text-3xl font-black text-gold-400">0%</p>
-          <p class="text-[11px] text-slate-500">경기 전 필수 루틴 3가지</p>
-        </div>
-
-        <div class="pt-3 lg:pt-0 lg:pl-6 space-y-1">
-          <p class="text-xs font-medium text-slate-400">등록된 코칭 메모</p>
-          <p id="stat-comments" class="text-2xl sm:text-3xl font-black text-sky-400">0 <span class="text-sm font-bold text-sky-400/70">건</span></p>
-          <p class="text-[11px] text-slate-500">아빠 &amp; 도윤 피드백 기록</p>
-        </div>
-      </div>
-    </section>
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
 
     <!-- =================================================================== -->
-    <!-- TAB 1: 전술 시뮬레이터 (Main 2-Column Workspace)                    -->
+    <!-- TAB 1: 전술 시뮬레이터 (STUDIO)                                       -->
     <!-- =================================================================== -->
-    <div id="tab-studio" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-      <!-- Left 8 Columns: Main Simulation Canvas (Chart Area) -->
-      <div class="lg:col-span-8 flex flex-col gap-4">
-        <div class="bg-obsidian-800 rounded-2xl border border-obsidian-700 overflow-hidden shadow-xl">
-          <!-- Canvas Card Header -->
-          <div class="px-4 sm:px-5 py-3.5 border-b border-obsidian-700 flex flex-wrap items-center justify-between gap-3">
+    <div id="tab-studio" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left Main Stage -->
+      <div class="lg:col-span-8 space-y-4">
+        <div class="bg-obsidian-900 rounded-2xl border border-obsidian-700/80 p-3.5 sm:p-5 space-y-3.5 shadow-xl">
+          <!-- Title & View Toggle -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
-              <p class="text-[11px] font-bold text-gold-400 uppercase tracking-wider">실시간 전술 시뮬레이션</p>
-              <h2 id="active-lesson-title" class="text-base sm:text-lg font-black text-white mt-0.5">
-                슛 전에 읽는다: 키커의 몸이 열리는 순간
+              <span class="text-[11px] font-bold text-gold-400 tracking-wide">실시간 전술 시뮬레이션</span>
+              <h2 id="active-lesson-title" class="text-lg sm:text-xl font-black text-white mt-0.5">
+                프리킥 벽 세울때 많이 하는 실수
               </h2>
             </div>
 
-            <!-- View Switcher -->
-            <div class="flex items-center gap-1 bg-obsidian-950 p-1 rounded-xl border border-obsidian-700">
-              <button id="btn-view-kicker" type="button" onclick="setView('kicker')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-obsidian-950 transition cursor-pointer">
+            <div class="inline-flex bg-obsidian-950 p-1 rounded-xl border border-obsidian-700 self-start">
+              <button id="btn-view-kicker" type="button" onclick="setView('kicker')" class="px-3.5 py-1.5 rounded-lg text-xs font-black bg-gold-400 text-obsidian-950 transition cursor-pointer">
                 키커 시점
               </button>
-              <button id="btn-view-gk" type="button" onclick="setView('gk')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
+              <button id="btn-view-gk" type="button" onclick="setView('gk')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer">
                 키퍼 시점
               </button>
             </div>
           </div>
 
-          <!-- Lesson 2 Free-Kick 4-Scenario Selector (Shown only on Lesson 2) -->
-          <div id="fk-scenario-bar" class="hidden px-4 sm:px-5 py-2.5 bg-obsidian-900/90 border-b border-obsidian-700 flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-black text-gold-400 mr-1">벽 위치 비교:</span>
-            <button type="button" data-fk="right_good" onclick="setFkScenario('right_good')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white cursor-pointer">1. 오른발 · 정석(우측 벽)</button>
-            <button type="button" data-fk="left_good" onclick="setFkScenario('left_good')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-obsidian-800 text-slate-300 border border-obsidian-600 cursor-pointer">2. 왼발 · 정석(좌측 벽)</button>
-            <button type="button" data-fk="right_bad" onclick="setFkScenario('right_bad')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-obsidian-800 text-rose-300 border border-obsidian-600 cursor-pointer">3. 오른발 · 실수(좌측 벽)</button>
-            <button type="button" data-fk="left_bad" onclick="setFkScenario('left_bad')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-obsidian-800 text-rose-300 border border-obsidian-600 cursor-pointer">4. 왼발 · 실수(우측 벽)</button>
+          <!-- Lesson 2 Free-kick Wall Comparison Buttons -->
+          <div id="fk-scenario-bar" class="hidden flex-wrap items-center gap-2 pt-1">
+            <span class="text-[11px] font-bold text-gold-400 mr-1">벽 위치 비교:</span>
+            <button type="button" data-fk="right_good" onclick="setFkScenario('right_good')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-600 text-white cursor-pointer">
+              1. 오른발 · 정석(우측 벽)
+            </button>
+            <button type="button" data-fk="left_good" onclick="setFkScenario('left_good')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-obsidian-800 text-slate-300 border border-obsidian-700 cursor-pointer">
+              2. 왼발 · 정석(좌측 벽)
+            </button>
+            <button type="button" data-fk="right_bad" onclick="setFkScenario('right_bad')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-obsidian-800 text-slate-300 border border-obsidian-700 cursor-pointer">
+              3. 오른발 · 실수(좌측 벽)
+            </button>
+            <button type="button" data-fk="left_bad" onclick="setFkScenario('left_bad')" class="fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-obsidian-800 text-slate-300 border border-obsidian-700 cursor-pointer">
+              4. 왼발 · 실수(우측 벽)
+            </button>
           </div>
 
-          <!-- Canvas Area -->
-          <div class="relative w-full aspect-[16/9] bg-[#1e4d2b]">
+          <!-- Simulation Canvas -->
+          <div class="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-xl overflow-hidden border border-obsidian-700 bg-[#1e522d]">
             <canvas id="pitchCanvas" class="w-full h-full block"></canvas>
 
-            <!-- Top-Left Phase Overlay -->
-            <div class="absolute top-3 left-3 pointer-events-none">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-obsidian-950/85 border border-obsidian-600 text-xs font-bold text-white">
+            <!-- Top-left phase badge -->
+            <div class="absolute top-2.5 left-2.5 pointer-events-none">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian-950/85 text-white text-[10px] sm:text-xs font-bold border border-white/15">
                 <span class="w-2 h-2 rounded-full bg-gold-400"></span>
-                <span id="canvas-phase-label">1단계: 우측으로 툭, 툭</span>
+                <span id="canvas-phase-label">1단계: 벽 정렬 확인</span>
               </div>
             </div>
 
-            <!-- Save / Warning Flash Banner -->
-            <div id="result-banner" class="absolute inset-x-0 top-10 sm:top-12 flex justify-center pointer-events-none opacity-0 scale-95 transition-all duration-300 px-2">
-              <div id="result-banner-inner" class="px-3 sm:px-5 py-1 sm:py-1.5 rounded-xl bg-gold-500 text-obsidian-950 font-black text-xs sm:text-base shadow-2xl border-2 border-white">
+            <!-- Result Banner -->
+            <div id="result-banner" class="absolute inset-x-0 top-10 sm:top-12 flex justify-center pointer-events-none opacity-0 scale-95 transition-all duration-300 px-3">
+              <div id="result-banner-inner" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white text-center">
                 나이스 세이브! (SAVE!)
               </div>
             </div>
 
-            <!-- Top-Right TP16 Minimap (Hidden on mobile so it never blocks the pitch) -->
-            <div class="hidden sm:block absolute top-3 right-3 w-28 sm:w-36 rounded-xl overflow-hidden bg-obsidian-950/90 border border-obsidian-600 shadow-2xl pointer-events-none">
+            <!-- Top-Right TP16 Tactical Minimap (hidden on mobile to prevent blocking walls/banners) -->
+            <div class="hidden sm:block absolute top-2.5 right-2.5 w-32 md:w-36 rounded-xl overflow-hidden bg-obsidian-950/90 border border-obsidian-600 shadow-xl pointer-events-none">
               <div class="px-2 py-0.5 bg-obsidian-900 border-b border-obsidian-700 flex items-center justify-between">
                 <span class="text-[9px] font-black text-slate-200">TP16 미니맵</span>
                 <span class="text-[8px] font-bold text-gold-400">TOP</span>
@@ -256,155 +203,143 @@
             </div>
           </div>
 
-          <!-- Controls & Timeline Footer -->
-          <div class="p-4 bg-obsidian-900/60 border-t border-obsidian-700 space-y-3">
-            <div class="space-y-1.5">
-              <input id="timeline-slider" type="range" min="0" max="6" step="0.01" value="0" class="w-full studio-slider" />
-              <div class="grid grid-cols-3 text-[11px] font-bold text-slate-400">
-                <button id="step-btn-1" type="button" onclick="jumpTo(0)" class="text-left hover:text-gold-400 cursor-pointer">1단계: 우측 툭, 툭</button>
-                <button id="step-btn-2" type="button" onclick="jumpTo(2.8)" class="text-center hover:text-gold-400 cursor-pointer">2단계: 반차단 &amp; 열림</button>
-                <button id="step-btn-3" type="button" onclick="jumpTo(5.6)" class="text-right hover:text-gold-400 cursor-pointer">3단계: 다이빙 세이브!</button>
-              </div>
+          <!-- Timeline & Controls -->
+          <div class="space-y-2.5">
+            <input id="timeline-slider" type="range" min="0" max="6" step="0.01" value="0" class="w-full timeline-slider" />
+            <div class="grid grid-cols-3 text-[10px] sm:text-xs font-bold text-slate-400">
+              <button id="step-label-1" type="button" onclick="jumpTo(0)" class="text-left hover:text-gold-400 cursor-pointer">1단계: 우측 툭, 툭</button>
+              <button id="step-label-2" type="button" onclick="jumpTo(2.8)" class="text-center hover:text-gold-400 cursor-pointer">2단계: 반차단 &amp; 열림</button>
+              <button id="step-label-3" type="button" onclick="jumpTo(5.6)" class="text-right hover:text-gold-400 cursor-pointer">3단계: 다이빙 세이브!</button>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2">
-                <button id="btn-play" type="button" onclick="togglePlay()" class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-black text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-play" type="button" onclick="togglePlay()" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-black text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
                   <span id="play-icon">▶</span>
                   <span id="play-label">재생</span>
                 </button>
-                <button type="button" onclick="replaySim()" class="px-3.5 py-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 font-bold text-xs sm:text-sm border border-obsidian-600 transition cursor-pointer">
+                <button type="button" onclick="replaySim()" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 font-bold text-xs sm:text-sm border border-obsidian-600 cursor-pointer">
                   처음부터
                 </button>
-
-                <label class="ml-1 inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
-                  <input id="toggle-shot-path" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-400" />
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 cursor-pointer select-none">
+                  <input id="toggle-shot-path" type="checkbox" checked class="w-4 h-4 accent-sky-400" />
                   <span>슛 길</span>
                 </label>
-                <label class="inline-flex items-center gap-1.5 text-xs text-rose-400 cursor-pointer select-none">
-                  <input id="toggle-early-commit" type="checkbox" class="w-3.5 h-3.5 accent-rose-500" />
+                <label id="early-commit-wrap" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-400 cursor-pointer select-none">
+                  <input id="toggle-early-commit" type="checkbox" class="w-4 h-4 accent-rose-500" />
                   <span>조기 쏠림 비교</span>
                 </label>
               </div>
 
-              <div class="flex items-center gap-1 bg-obsidian-950 p-1 rounded-lg border border-obsidian-700">
-                <button type="button" data-speed="0.5" onclick="setSpeed(0.5)" class="speed-btn px-2 py-1 rounded text-[11px] font-bold text-slate-400 cursor-pointer">0.5x</button>
-                <button type="button" data-speed="1" onclick="setSpeed(1)" class="speed-btn px-2 py-1 rounded text-[11px] font-bold bg-obsidian-700 text-white cursor-pointer">1.0x</button>
-                <button type="button" data-speed="1.5" onclick="setSpeed(1.5)" class="speed-btn px-2 py-1 rounded text-[11px] font-bold text-slate-400 cursor-pointer">1.5x</button>
+              <div class="flex items-center gap-1 bg-obsidian-950 p-1 rounded-xl border border-obsidian-700">
+                <button type="button" data-speed="0.5" onclick="setSpeed(0.5)" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 cursor-pointer">0.5x</button>
+                <button type="button" data-speed="1" onclick="setSpeed(1)" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-obsidian-700 text-white cursor-pointer">1.0x</button>
+                <button type="button" data-speed="1.5" onclick="setSpeed(1.5)" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 cursor-pointer">1.5x</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Commentary + Comment & Stamp Box -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="md:col-span-2 bg-obsidian-800 rounded-2xl border border-obsidian-700 p-4 space-y-3">
+        <!-- Commentary & Stamp Card -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2 bg-obsidian-900 rounded-2xl border border-obsidian-700/80 p-4 space-y-2.5">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span id="commentary-step" class="px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 font-black text-xs">1단계</span>
-                <h3 id="commentary-title" class="text-sm font-black text-white">우측으로 툭, 툭</h3>
-              </div>
+              <span class="text-xs font-black text-gold-400">코칭 코멘트 / 한줄 메모</span>
               <span id="comment-saved-toast" class="text-xs font-bold text-emerald-400 opacity-0 transition-opacity">✓ 저장됨</span>
             </div>
-            <p id="commentary-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              빨간 공격수가 파란 수비수 4번을 피해 우측으로 공을 두 번 짧게 치며 각도를 만듭니다. 키퍼는 발을 가볍게 움직이며 중심을 중앙에 둡니다.
-            </p>
-            <div class="pt-2 border-t border-obsidian-700/80 space-y-2">
-              <label for="active-comment-input" class="text-xs font-bold text-slate-400">코칭 코멘트 / 한줄 메모</label>
-              <div id="comment-readonly-box" class="px-3 py-2.5 rounded-lg bg-obsidian-950/70 border border-obsidian-700 text-xs sm:text-sm text-slate-200 min-h-[38px]">
-                아직 등록된 코칭 메모가 없습니다.
-              </div>
-              <div id="comment-edit-row" class="hidden flex gap-2">
-                <input id="active-comment-input" type="text" placeholder="이 장면에서 도윤이에게 해줄 한마디..." class="flex-1 px-3 py-2 rounded-lg bg-obsidian-950 border border-obsidian-600 text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500" />
-                <button type="button" onclick="saveActiveComment()" class="px-4 py-2 rounded-lg bg-obsidian-700 hover:bg-obsidian-600 text-white font-bold text-xs shrink-0 transition cursor-pointer">
-                  저장
+            <div id="comment-readonly-box" class="bg-obsidian-950/70 rounded-xl border border-obsidian-700 p-3 text-xs sm:text-sm text-slate-200 leading-relaxed min-h-[72px] whitespace-pre-wrap"></div>
+            <div id="comment-edit-row" class="hidden space-y-2">
+              <textarea id="comment-input" rows="3" placeholder="이 레슨의 핵심 포인트를 적어주세요." class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-600 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-gold-400 resize-none"></textarea>
+              <div class="flex justify-end">
+                <button type="button" onclick="saveActiveComment()" class="px-4 py-1.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-black text-xs cursor-pointer">
+                  코멘트 저장
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Stamp Card -->
-          <div class="bg-obsidian-800 rounded-2xl border border-obsidian-700 p-4 flex flex-col items-center justify-center text-center gap-2.5">
-            <p class="text-xs font-black text-slate-300">김도윤 확인 도장</p>
-            <button
-              id="stamp-btn"
-              type="button"
-              onclick="toggleActiveStamp()"
-              class="w-24 h-24 rounded-full border-2 border-dashed border-obsidian-600 bg-obsidian-900/60 hover:bg-obsidian-700/60 flex flex-col items-center justify-center gap-0.5 transition-all transform active:scale-95 cursor-pointer"
-            >
-              <span id="stamp-icon" class="text-xs font-bold text-slate-400">눌러서</span>
-              <span id="stamp-text" class="text-sm font-black text-white">확인!</span>
-              <span id="stamp-date" class="text-[10px] font-bold text-rose-400 hidden"></span>
+          <div class="bg-obsidian-900 rounded-2xl border border-obsidian-700/80 p-4 flex flex-col items-center justify-center text-center gap-2">
+            <p class="text-xs font-black text-slate-200">김도윤 확인 도장</p>
+            <button id="stamp-btn" type="button" onclick="toggleActiveStamp()" class="w-20 h-20 rounded-full border-2 border-dashed border-obsidian-600 bg-obsidian-800/60 hover:bg-obsidian-800 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer">
+              <span id="stamp-icon" class="text-[10px] font-bold text-slate-400">눌러서</span>
+              <span id="stamp-text" class="text-xs font-black text-gold-400">확인!</span>
+              <span id="stamp-date" class="text-[9px] font-bold text-rose-400 hidden"></span>
             </button>
-            <p id="stamp-hint" class="text-[11px] text-slate-500">다 봤으면 도장을 눌러주세요</p>
+            <p id="stamp-hint" class="text-[10px] text-slate-400">가족 모드에서도 도장은 가능</p>
           </div>
         </div>
       </div>
 
-      <!-- Right 4 Columns: Lesson / Scenario List (Like BELLASION Right Sidebar) -->
-      <div class="lg:col-span-4 flex flex-col gap-4">
-        <div class="bg-obsidian-800 rounded-2xl border border-obsidian-700 overflow-hidden shadow-xl flex flex-col max-h-[640px]">
-          <div class="px-4 py-3.5 border-b border-obsidian-700 flex items-center justify-between">
-            <h3 class="text-sm font-black text-white">영상북 레슨 목록</h3>
-            <span id="sidebar-count" class="text-xs font-bold text-slate-400">2개</span>
+      <!-- Right Sidebar: Lesson List & Stats -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-obsidian-900 rounded-2xl border border-obsidian-700/80 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-white">레슨 목록</h3>
+            <button id="btn-new-lesson" type="button" onclick="openAddLessonModal()" class="hidden px-2.5 py-1 rounded-lg bg-gold-400 text-obsidian-950 text-xs font-black cursor-pointer">
+              + 새 레슨
+            </button>
           </div>
-          <div id="lesson-list-container" class="divide-y divide-obsidian-700/80 overflow-y-auto flex-1">
-            <!-- Dynamically populated -->
+          <div id="sidebar-lesson-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-obsidian-900 rounded-2xl border border-obsidian-700/80 p-4 grid grid-cols-2 gap-3 text-center">
+          <div class="bg-obsidian-950/70 rounded-xl p-3 border border-obsidian-800">
+            <p class="text-[10px] text-slate-400 font-bold">등록 레슨</p>
+            <p id="stat-total" class="text-xl font-black text-gold-400 mt-0.5">2</p>
+          </div>
+          <div class="bg-obsidian-950/70 rounded-xl p-3 border border-obsidian-800">
+            <p class="text-[10px] text-slate-400 font-bold">확인 도장</p>
+            <p id="stat-stamped" class="text-xl font-black text-emerald-400 mt-0.5">0</p>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: 레슨 제작실 (Manage & Edit All Lessons)                      -->
+    <!-- TAB 2: 레슨 제작실 (EDITOR)                                          -->
     <!-- =================================================================== -->
     <div id="tab-editor" class="tab-panel hidden space-y-4">
-      <div class="bg-obsidian-800 rounded-2xl border border-obsidian-700 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-black text-white">레슨 제작실</h2>
-            <p class="text-xs text-slate-400 mt-0.5">새 영상이나 훈련 노트를 추가하고, 기존 레슨의 제목·설명·영상 링크를 관리하세요.</p>
-          </div>
-          <button type="button" onclick="openAddLessonModal()" class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-black text-xs cursor-pointer">
-            + 새 레슨 추가
-          </button>
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-black text-white">레슨 제작실</h2>
+          <p class="text-xs text-slate-400">관리자 모드에서 새 레슨을 추가하거나 삭제할 수 있습니다.</p>
         </div>
-
-        <div id="editor-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Dynamically populated -->
-        </div>
+        <button id="btn-editor-add" type="button" onclick="openAddLessonModal()" class="hidden px-4 py-2 rounded-xl bg-gold-400 text-obsidian-950 font-black text-xs sm:text-sm cursor-pointer">
+          + 새 레슨 추가
+        </button>
       </div>
+      <div id="editor-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: 훈련 체크리스트                                               -->
+    <!-- TAB 3: 체크리스트                                                    -->
     <!-- =================================================================== -->
-    <div id="tab-checklist" class="tab-panel hidden">
-      <div class="bg-obsidian-800 rounded-2xl border border-obsidian-700 p-5 space-y-4 max-w-3xl">
-        <div>
-          <h2 class="text-lg font-black text-white">키퍼가 슛 직전에 확인할 3가지</h2>
-          <p class="text-xs text-slate-400 mt-0.5">경기 전이나 훈련 시작 전에 하나씩 체크하며 루틴을 완성하세요.</p>
+    <div id="tab-checklist" class="tab-panel hidden max-w-2xl mx-auto space-y-4">
+      <div class="bg-obsidian-900 rounded-2xl border border-obsidian-700/80 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-black text-white">경기 전 3가지 체크리스트</h2>
+          <span id="checklist-progress" class="text-xs font-black text-gold-400 bg-obsidian-800 px-3 py-1 rounded-full">0 / 3</span>
         </div>
         <div class="space-y-3">
-          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-obsidian-900/70 border border-obsidian-700 hover:border-gold-500/50 cursor-pointer transition">
-            <input type="checkbox" data-check="0" class="mt-1 w-4 h-4 accent-gold-500 shrink-0" onchange="updateChecklist()" />
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-obsidian-950/70 border border-obsidian-700 cursor-pointer">
+            <input type="checkbox" data-check="0" onchange="updateChecklist()" class="mt-1 w-4 h-4 accent-gold-400" />
             <div>
-              <p class="text-sm font-black text-white">1. 수비수가 막아주는 ‘절반’ 먼저 확인하기</p>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">파란 수비수 4번처럼 공격수를 정면으로 압박하며 코스를 가려줄 때, 내가 지켜야 할 열린 공간이 어디인지 먼저 파악합니다.</p>
+              <p class="text-sm font-black text-white">1. 수비수가 막아주는 ‘절반’ 먼저 확인</p>
+              <p class="text-xs text-slate-400 mt-0.5">내 수비수가 가려주는 코스를 파악하고 열린 공간에 집중합니다.</p>
             </div>
           </label>
-          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-obsidian-900/70 border border-obsidian-700 hover:border-gold-500/50 cursor-pointer transition">
-            <input type="checkbox" data-check="1" class="mt-1 w-4 h-4 accent-gold-500 shrink-0" onchange="updateChecklist()" />
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-obsidian-950/70 border border-obsidian-700 cursor-pointer">
+            <input type="checkbox" data-check="1" onchange="updateChecklist()" class="mt-1 w-4 h-4 accent-gold-400" />
             <div>
-              <p class="text-sm font-black text-white">2. ‘툭, 툭’ 드리블 동안 미리 쏠리지 않기</p>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">공격수가 우측으로 공을 치는 동안 한쪽으로 급하게 무게중심을 넘기지 않고, 잔스텝으로 밸런스를 유지하며 기다립니다.</p>
+              <p class="text-sm font-black text-white">2. 프리킥 벽은 키커 주발 기준으로 정렬</p>
+              <p class="text-xs text-slate-400 mt-0.5">오른발 키커는 가까운 포스트, 왼발 키커는 먼 포스트 기준으로 세웁니다.</p>
             </div>
           </label>
-          <label class="flex items-start gap-3.5 p-4 rounded-xl bg-obsidian-900/70 border border-obsidian-700 hover:border-gold-500/50 cursor-pointer transition">
-            <input type="checkbox" data-check="2" class="mt-1 w-4 h-4 accent-gold-500 shrink-0" onchange="updateChecklist()" />
+          <label class="flex items-start gap-3 p-3.5 rounded-xl bg-obsidian-950/70 border border-obsidian-700 cursor-pointer">
+            <input type="checkbox" data-check="2" onchange="updateChecklist()" class="mt-1 w-4 h-4 accent-gold-400" />
             <div>
-              <p class="text-sm font-black text-white">3. 어깨와 골반이 열리는 순간 반응하기</p>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">디딤발을 고정하고 상체가 열리는 순간이 진짜 슈팅 타이밍입니다. 열린 방향을 끝까지 보고 폭발적으로 다이빙하세요!</p>
+              <p class="text-sm font-black text-white">3. 어깨와 골반이 열릴 때까지 기다리기</p>
+              <p class="text-xs text-slate-400 mt-0.5">미리 쏠리지 않고 슛 순간을 끝까지 본 뒤 폭발적으로 다이빙합니다.</p>
             </div>
           </label>
         </div>
@@ -414,110 +349,71 @@
     <!-- =================================================================== -->
     <!-- TAB 4: 가족 공유함                                                   -->
     <!-- =================================================================== -->
-    <div id="tab-family" class="tab-panel hidden">
-      <div class="bg-obsidian-800 rounded-2xl border border-obsidian-700 p-5 space-y-5 max-w-3xl">
-        <div>
-          <h2 class="text-lg font-black text-white">가족 공유 및 실시간 클라우드 동기화</h2>
-          <p class="text-sm text-slate-300 leading-relaxed mt-1">
-            아래에 <strong>실시간 DB 주소(Firebase)</strong>를 한 번만 넣어두면, 아빠가 PC에서 수정한 제목·코멘트·새 레슨이
-            GitHub에 다시 올리지 않아도 가족들 링크에 <strong>즉시 반영</strong>되고, 도윤이가 찍은 확인 도장도 실시간으로 공유됩니다.
-          </p>
+    <div id="tab-share" class="tab-panel hidden max-w-2xl mx-auto space-y-4">
+      <div class="bg-obsidian-900 rounded-2xl border border-obsidian-700/80 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-black text-white">실시간 클라우드 동기화 (Firebase)</h2>
+          <span id="cloud-status" class="text-[11px] font-bold text-emerald-400">자동 연결됨</span>
         </div>
-
-        <!-- Cloud Sync Card -->
-        <div class="p-4 rounded-xl bg-obsidian-900/80 border border-obsidian-600 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-gold-400 uppercase tracking-wider">실시간 클라우드 DB 연결</span>
-            <span id="cloud-status-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-obsidian-800 text-slate-400 border border-obsidian-600">
-              미연결 (로컬 저장)
-            </span>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input
-              id="cloud-db-url"
-              type="url"
-              placeholder="https://your-project-default-rtdb.firebaseio.com"
-              class="flex-1 px-3 py-2 rounded-lg bg-obsidian-950 border border-obsidian-600 text-xs sm:text-sm text-white focus:outline-none focus:border-gold-500"
-            />
-            <button
-              type="button"
-              onclick="saveCloudDbUrl()"
-              class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-black text-xs shrink-0 cursor-pointer"
-            >
-              연결 및 동기화
+        <div class="space-y-2">
+          <label for="cloud-db-input" class="text-xs font-bold text-slate-300">Firebase Realtime Database 주소</label>
+          <div class="flex gap-2">
+            <input id="cloud-db-input" type="url" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-600 text-xs text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+            <button type="button" onclick="connectCloudDb()" class="px-4 py-2 rounded-xl bg-gold-400 text-obsidian-950 font-black text-xs shrink-0 cursor-pointer">
+              동기화
             </button>
           </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            * 연결을 해제하려면 입력칸을 비우고 저장하세요. 가족용 링크 복사 시 DB 주소도 함께 포함되어 가족들은 별도 설정 없이 바로 최신 화면을 보게 됩니다.
-          </p>
         </div>
-
-        <!-- Share Link Copy -->
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm cursor-pointer">
+        <div class="pt-3 border-t border-obsidian-800 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-slate-400">가족 단톡방에는 아래 링크를 공유하세요.</p>
+          <button type="button" onclick="copyShareLink()" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-white font-bold text-xs cursor-pointer">
             가족 공유 링크 복사하기
           </button>
-          <span id="copy-link-toast" class="text-xs font-bold text-emerald-400 opacity-0 transition-opacity">
-            ✓ 링크가 복사되었습니다
-          </span>
         </div>
-
-        <hr class="border-obsidian-700" />
-
-        <div class="flex flex-wrap gap-3">
-          <button type="button" onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-white font-bold text-sm cursor-pointer">
-            전체 데이터 JSON 백업 다운로드
-          </button>
-          <label class="px-4 py-2.5 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-white font-bold text-sm cursor-pointer">
-            백업 파일 불러오기
-            <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
-          </label>
-        </div>
+        <p id="copy-toast" class="text-xs font-bold text-emerald-400 hidden">✓ 링크가 복사되었습니다!</p>
       </div>
     </div>
   </main>
 
-  <!-- =================================================================== -->
-  <!-- MODAL: 새 레슨 추가                                                 -->
-  <!-- =================================================================== -->
-  <div id="add-lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md bg-obsidian-800 rounded-2xl p-5 border border-obsidian-600 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">새 레슨 제작</h3>
-        <button type="button" onclick="closeAddLessonModal()" class="w-7 h-7 rounded-lg bg-obsidian-700 text-slate-300 hover:text-white font-bold cursor-pointer">✕</button>
+  <!-- Admin PIN Modal (No prompt/alert) -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xs bg-obsidian-900 rounded-2xl border border-obsidian-600 p-5 space-y-3 shadow-2xl">
+      <h3 class="text-base font-black text-white">관리자 모드 비밀번호</h3>
+      <input id="pin-input" type="password" inputmode="numeric" placeholder="비밀번호 입력 (기본: 1234)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-600 text-sm text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+      <p id="pin-error" class="text-xs font-bold text-rose-400 hidden">비밀번호가 일치하지 않습니다.</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closePinModal()" class="px-3.5 py-1.5 rounded-lg bg-obsidian-800 text-slate-300 text-xs font-bold cursor-pointer">취소</button>
+        <button type="button" onclick="submitPin()" class="px-4 py-1.5 rounded-lg bg-gold-400 text-obsidian-950 text-xs font-black cursor-pointer">확인</button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="text-xs font-bold text-slate-400">레슨 제목</label>
-          <input id="new-lesson-title" type="text" placeholder="예) 1:1 상황에서 각도 좁히기" class="mt-1 w-full px-3.5 py-2.5 rounded-lg bg-obsidian-950 border border-obsidian-600 text-sm text-white focus:outline-none focus:border-gold-500" />
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-400">시뮬레이션 기본 상황</label>
-          <select id="new-lesson-scenario" class="mt-1 w-full px-3.5 py-2.5 rounded-lg bg-obsidian-950 border border-obsidian-600 text-sm text-white focus:outline-none focus:border-gold-500">
-            <option value="half">수비가 먼 포스트 쪽 절반을 가림 (기본)</option>
-            <option value="dribble">키커가 우측으로 툭툭 치며 각도를 열 때</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-xs font-bold text-slate-400">코칭 설명</label>
-          <textarea id="new-lesson-desc" rows="3" placeholder="이 레슨에서 꼭 봐야 할 포인트를 적어주세요." class="mt-1 w-full px-3.5 py-2.5 rounded-lg bg-obsidian-950 border border-obsidian-600 text-sm text-white focus:outline-none focus:border-gold-500 resize-none"></textarea>
-        </div>
+    </div>
+  </div>
+
+  <!-- Add Lesson Modal -->
+  <div id="add-lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-obsidian-900 rounded-2xl border border-obsidian-600 p-5 space-y-3 shadow-2xl">
+      <h3 class="text-base font-black text-white">새 전술 레슨 추가</h3>
+      <div class="space-y-2.5">
+        <input id="new-lesson-title" type="text" placeholder="레슨 제목" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-obsidian-600 text-sm text-white" />
+        <select id="new-lesson-scenario" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-obsidian-600 text-sm text-white">
+          <option value="half">수비수 반차단 (기본)</option>
+          <option value="dribble">우측 돌파 드리블</option>
+          <option value="freekick">프리킥 벽 위치 비교</option>
+        </select>
+        <textarea id="new-lesson-desc" rows="3" placeholder="설명 / 코칭 메모" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-obsidian-600 text-sm text-white resize-none"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeAddLessonModal()" class="px-4 py-2 rounded-lg bg-obsidian-700 text-slate-200 font-bold text-xs cursor-pointer">취소</button>
-        <button type="button" onclick="createLesson()" class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-black text-xs cursor-pointer">제작 완료</button>
+        <button type="button" onclick="closeAddLessonModal()" class="px-3.5 py-1.5 rounded-lg bg-obsidian-800 text-slate-300 text-xs font-bold cursor-pointer">취소</button>
+        <button type="button" onclick="createLesson()" class="px-4 py-1.5 rounded-lg bg-gold-400 text-obsidian-950 text-xs font-black cursor-pointer">추가하기</button>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. Data & LocalStorage + Optional Cloud Sync State
-    // =========================================================================
     const STORE_KEY = 'gkd_studio_data_v1';
-    const CLOUD_URL_KEY = 'gkd_studio_cloud_url';
     const DEFAULT_CLOUD_DB_URL = 'https://gkd-book-default-rtdb.firebaseio.com';
-    let isAdmin = false; // Default to read-only family mode
+    const ADMIN_PIN = '1234';
+
+    let isAdmin = false;
     let cloudDbUrl = DEFAULT_CLOUD_DB_URL;
 
     const DEFAULT_LESSONS = [
@@ -525,8 +421,8 @@
         id: 'lesson-1',
         title: '슛 전에 읽는다: 키커의 몸이 열리는 순간',
         scenario: 'half',
-        desc: '수비가 먼 포스트 쪽 절반을 가릴 때, 키커가 우측으로 툭툭 치며 열리는 각도를 읽고 세이브합니다.',
-        comment: '',
+        desc: '공격수가 수비수를 피해 우측으로 툭, 툭 두 번 치며 각도를 엽니다. 미리 쏠리지 않고 어깨와 골반이 열릴 때까지 기다린 뒤 세이브합니다.',
+        comment: '수비수가 절반을 막아주는 각도를 먼저 읽고, 슈팅 순간까지 기다렸다 뛰기!',
         stamped: false,
         stampDate: ''
       },
@@ -534,17 +430,16 @@
         id: 'lesson-2',
         title: '프리킥 벽 세울때 많이 하는 실수',
         scenario: 'freekick',
-        desc: '오른발·왼발 키커의 감아차기 궤적에 따라 4명 수비벽 위치를 어떻게 다르게 세워야 하는지 비교합니다.',
-        comment: '',
+        desc: '오른발·왼발 감아차기 궤적에 따라 4명 수비벽의 정렬 위치가 달라집니다. 4가지 상황을 눌러 비교해 보세요.',
+        comment: '오른발 키커는 가까운 포스트, 왼발 키커는 먼 포스트 기준으로 벽 정렬!',
         stamped: false,
         stampDate: ''
       }
     ];
 
-    let lessons = [];
-    let activeLessonId = 'lesson-1';
+    let lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+    let activeLessonId = 'lesson-2';
     let checklist = [false, false, false];
-    let fkScenario = 'right_good'; // 'right_good' | 'left_good' | 'right_bad' | 'left_bad'
 
     // Simulation state
     const DURATION = 6.0;
@@ -552,6 +447,7 @@
     let isPlaying = false;
     let simSpeed = 1.0;
     let currentView = 'kicker';
+    let fkScenario = 'right_good';
     let lastTs = null;
 
     const pitchCanvas = document.getElementById('pitchCanvas');
@@ -576,80 +472,193 @@
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function saveStore() {
-      const payload = { lessons, checklist };
-      localStorage.setItem(STORE_KEY, JSON.stringify(payload));
-      updateStats();
-      pushToCloud(payload);
+    function getActiveLesson() {
+      return lessons.find(l => l.id === activeLessonId) || lessons[0];
     }
 
-    function updateCloudBadge(text, ok) {
-      const badge = document.getElementById('cloud-status-badge');
-      if (!badge) return;
-      badge.textContent = text;
-      badge.className = ok
-        ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-        : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-obsidian-800 text-slate-400 border border-obsidian-600';
+    function ensureDefaultLessons(list) {
+      const arr = Array.isArray(list) ? list.slice() : [];
+      DEFAULT_LESSONS.forEach(def => {
+        if (!arr.some(l => l.id === def.id)) {
+          arr.push(JSON.parse(JSON.stringify(def)));
+        }
+      });
+      return arr;
     }
 
-    function normalizeDbUrl(url) {
-      const trimmed = (url || '').trim().replace(/\/+$/, '');
-      if (!trimmed) return '';
-      return trimmed.endsWith('.json') ? trimmed : `${trimmed}/gkd_studio.json`;
-    }
-
-    async function pushToCloud(payload) {
-      if (!cloudDbUrl) return;
+    function saveStore(pushCloud = true) {
+      const payload = { lessons, checklist, cloudDbUrl };
       try {
-        await fetch(normalizeDbUrl(cloudDbUrl), {
+        localStorage.setItem(STORE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      if (pushCloud && cloudDbUrl) {
+        fetch(`${cloudDbUrl.replace(/\/$/, '')}/gkd_data.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
-        });
-        updateCloudBadge('실시간 동기화됨', true);
-      } catch (e) {
-        updateCloudBadge('연결 오류 (로컬 저장됨)', false);
+        }).catch(() => {});
       }
+      updateStats();
     }
 
     async function pullFromCloud() {
       if (!cloudDbUrl) return;
       try {
-        const res = await fetch(normalizeDbUrl(cloudDbUrl));
+        const res = await fetch(`${cloudDbUrl.replace(/\/$/, '')}/gkd_data.json`);
         if (!res.ok) return;
-        const raw = await res.json();
-        if (raw && Array.isArray(raw.lessons) && raw.lessons.length > 0) {
-          lessons = raw.lessons;
-          ensureDefaultLessons();
-          if (!lessons.some(l => l.id === activeLessonId)) {
-            activeLessonId = lessons[0].id;
-          }
-          if (Array.isArray(raw.checklist)) {
-            checklist = raw.checklist;
-            document.querySelectorAll('[data-check]').forEach((b, i) => {
-              b.checked = Boolean(checklist[i]);
-            });
-          }
-          localStorage.setItem(STORE_KEY, JSON.stringify({ lessons, checklist }));
+        const data = await res.json();
+        if (data && Array.isArray(data.lessons)) {
+          lessons = ensureDefaultLessons(data.lessons);
+          if (Array.isArray(data.checklist)) checklist = data.checklist;
+          localStorage.setItem(STORE_KEY, JSON.stringify({ lessons, checklist, cloudDbUrl }));
+          syncActiveLessonUI();
           renderSidebar();
           renderEditorGrid();
-          syncActiveLessonUI();
+          syncChecklistUI();
           updateStats();
+          const st = document.getElementById('cloud-status');
+          if (st) st.textContent = '실시간 동기화 완료';
         }
-        updateCloudBadge('실시간 동기화됨', true);
-      } catch (e) {
-        updateCloudBadge('연결 오류 (로컬 모드)', false);
+      } catch (e) {}
+    }
+
+    function loadStore() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+        if (raw) {
+          lessons = ensureDefaultLessons(raw.lessons);
+          if (Array.isArray(raw.checklist)) checklist = raw.checklist;
+          if (raw.cloudDbUrl) cloudDbUrl = raw.cloudDbUrl;
+        }
+      } catch (e) {}
+      const input = document.getElementById('cloud-db-input');
+      if (input) input.value = cloudDbUrl;
+      syncChecklistUI();
+      updateStats();
+      pullFromCloud();
+    }
+
+    function connectCloudDb() {
+      const val = document.getElementById('cloud-db-input').value.trim();
+      if (!val) return;
+      cloudDbUrl = val;
+      saveStore(false);
+      pullFromCloud();
+    }
+
+    function copyShareLink() {
+      const url = window.location.href;
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      const toast = document.getElementById('copy-toast');
+      if (toast) {
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2000);
       }
     }
 
-    function ensureDefaultLessons() {
-      DEFAULT_LESSONS.forEach(def => {
-        if (!lessons.some(l => l.id === def.id)) {
-          lessons.push(JSON.parse(JSON.stringify(def)));
-        }
+    function openModeAction() {
+      if (isAdmin) {
+        isAdmin = false;
+        applyModeUI();
+      } else {
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-error').classList.add('hidden');
+        const m = document.getElementById('pin-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closePinModal() {
+      const m = document.getElementById('pin-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function submitPin() {
+      const val = document.getElementById('pin-input').value.trim();
+      if (val === ADMIN_PIN) {
+        isAdmin = true;
+        closePinModal();
+        applyModeUI();
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+
+    function applyModeUI() {
+      const modeBtn = document.getElementById('btn-mode-toggle');
+      const newLessonBtn = document.getElementById('btn-new-lesson');
+      const editorAddBtn = document.getElementById('btn-editor-add');
+      const editRow = document.getElementById('comment-edit-row');
+      const readonlyBox = document.getElementById('comment-readonly-box');
+
+      if (isAdmin) {
+        modeBtn.textContent = '관리자 모드 (편집중)';
+        modeBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 font-bold text-xs transition cursor-pointer';
+        newLessonBtn.classList.remove('hidden');
+        editorAddBtn.classList.remove('hidden');
+        editRow.classList.remove('hidden');
+        readonlyBox.classList.add('hidden');
+      } else {
+        modeBtn.textContent = '가족 모드 (잠금)';
+        modeBtn.className = 'px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-slate-300 font-bold text-xs transition cursor-pointer';
+        newLessonBtn.classList.add('hidden');
+        editorAddBtn.classList.add('hidden');
+        editRow.classList.add('hidden');
+        readonlyBox.classList.remove('hidden');
+      }
+      renderEditorGrid();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.className = active
+          ? 'nav-tab px-3 py-2.5 text-xs sm:text-sm font-black border-b-2 border-gold-400 text-gold-400 whitespace-nowrap cursor-pointer'
+          : 'nav-tab px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer';
+      });
+      if (tabName === 'studio') setTimeout(resizeCanvases, 30);
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total').textContent = lessons.length;
+      document.getElementById('stat-stamped').textContent = lessons.filter(l => l.stamped).length;
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('sidebar-lesson-list');
+      list.innerHTML = '';
+      lessons.forEach((lesson, idx) => {
+        const active = lesson.id === activeLessonId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectLesson(lesson.id);
+        btn.className = active
+          ? 'w-full text-left p-3 rounded-xl bg-obsidian-800 border-2 border-gold-400 space-y-1 cursor-pointer'
+          : 'w-full text-left p-3 rounded-xl bg-obsidian-950/60 border border-obsidian-700 hover:border-obsidian-500 space-y-1 cursor-pointer';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black text-gold-400">LESSON ${idx + 1}</span>
+            ${lesson.stamped ? '<span class="text-[10px] font-bold text-emerald-400">✓ 확인</span>' : ''}
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-white leading-snug">${escapeHtml(lesson.title)}</p>
+        `;
+        list.appendChild(btn);
       });
     }
 
@@ -658,17 +667,17 @@
       grid.innerHTML = '';
       lessons.forEach((lesson, idx) => {
         const card = document.createElement('div');
-        card.className = 'bg-obsidian-900/70 rounded-xl border border-obsidian-700 p-4 space-y-2.5';
+        card.className = 'bg-obsidian-900 rounded-2xl border border-obsidian-700 p-4 space-y-2.5';
         card.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-gold-400">LESSON ${idx + 1}</span>
-            ${lessons.length > 1 ? `<button type="button" onclick="deleteLesson('${lesson.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">삭제</button>` : ''}
+            ${(isAdmin && lessons.length > 1) ? `<button type="button" onclick="deleteLesson('${lesson.id}')" class="text-xs text-rose-400 hover:underline cursor-pointer">삭제</button>` : ''}
           </div>
           <p class="text-sm font-bold text-white">${escapeHtml(lesson.title)}</p>
           <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(lesson.desc)}</p>
-          <div class="flex items-center justify-between pt-2 border-t border-obsidian-700/60">
-            <span class="text-[11px] text-slate-500">시나리오: ${lesson.scenario === 'dribble' ? '우측 돌파' : '반차단 기본'}</span>
-            <button type="button" onclick="selectLesson('${lesson.id}'); switchTab('studio');" class="text-xs font-bold text-gold-400 hover:underline cursor-pointer">시뮬레이터에서 열기 →</button>
+          <div class="flex items-center justify-between pt-2 border-t border-obsidian-800">
+            <span class="text-[11px] text-slate-500">${lesson.scenario === 'freekick' ? '프리킥 벽 비교' : '반차단 / 드리블'}</span>
+            <button type="button" onclick="selectLesson('${lesson.id}'); switchTab('studio');" class="text-xs font-bold text-gold-400 hover:underline cursor-pointer">열기 →</button>
           </div>
         `;
         grid.appendChild(card);
@@ -684,211 +693,66 @@
       drawFrame();
     }
 
-    function getActiveLesson() {
-      return lessons.find(l => l.id === activeLessonId) || lessons[0] || DEFAULT_LESSONS[0];
-    }
-
-    function updateStats() {
-      const totalEl = document.getElementById('stat-total-lessons');
-      const stampsEl = document.getElementById('stat-stamps');
-      const checklistEl = document.getElementById('stat-checklist');
-      const commentsEl = document.getElementById('stat-comments');
-      const sidebarCount = document.getElementById('sidebar-count');
-
-      const total = lessons.length;
-      const stamped = lessons.filter(l => l.stamped).length;
-      const doneChecks = checklist.filter(Boolean).length;
-      const pct = Math.round((doneChecks / Math.max(1, checklist.length)) * 100);
-      const commentCount = lessons.filter(l => l.comment && l.comment.trim()).length;
-
-      if (totalEl) totalEl.innerHTML = `${total} <span class="text-sm font-bold text-slate-400">챕터</span>`;
-      if (stampsEl) stampsEl.innerHTML = `${stamped} <span class="text-sm font-bold text-emerald-400/70">/ ${total}</span>`;
-      if (checklistEl) checklistEl.textContent = `${pct}%`;
-      if (commentsEl) commentsEl.innerHTML = `${commentCount} <span class="text-sm font-bold text-sky-400/70">건</span>`;
-      if (sidebarCount) sidebarCount.textContent = `${total}개`;
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tab}`);
-      if (target) target.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        if (active) {
-          btn.classList.add('text-gold-500', 'border-gold-500', 'font-bold');
-          btn.classList.remove('text-slate-400', 'border-transparent', 'font-medium');
-        } else {
-          btn.classList.remove('text-gold-500', 'border-gold-500', 'font-bold');
-          btn.classList.add('text-slate-400', 'border-transparent', 'font-medium');
-        }
-      });
-
-      if (tab === 'studio') {
-        setTimeout(resizeCanvases, 30);
-      }
-    }
-
-    function renderSidebar() {
-      const container = document.getElementById('lesson-list-container');
-      if (!container) return;
-      container.innerHTML = '';
-      lessons.forEach((lesson, idx) => {
-        const isActive = lesson.id === activeLessonId;
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.onclick = () => selectLesson(lesson.id);
-        row.className = `w-full text-left p-4 transition cursor-pointer ${
-          isActive ? 'bg-obsidian-700/80 border-l-4 border-gold-500' : 'hover:bg-obsidian-700/40'
-        }`;
-        row.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-black ${isActive ? 'text-gold-400' : 'text-slate-400'}">LESSON ${idx + 1}</span>
-            ${lesson.stamped ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">확인완료</span>' : ''}
-          </div>
-          <p class="text-sm font-bold text-white mt-1 line-clamp-1">${escapeHtml(lesson.title)}</p>
-          <p class="text-xs text-slate-400 mt-0.5 line-clamp-1">${escapeHtml(lesson.desc)}</p>
-        `;
-        container.appendChild(row);
-      });
-    }
-
-    function loadStore() {
-      try {
-        const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
-        if (savedUrl) cloudDbUrl = savedUrl;
-        const dbInput = document.getElementById('cloud-db-url');
-        if (dbInput) dbInput.value = cloudDbUrl;
-
-        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-        if (raw && Array.isArray(raw.lessons) && raw.lessons.length > 0) {
-          lessons = raw.lessons;
-          ensureDefaultLessons();
-          activeLessonId = lessons[0].id;
-        } else {
-          lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
-        }
-        if (raw && Array.isArray(raw.checklist)) {
-          checklist = raw.checklist;
-        }
-      } catch (e) {
-        lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
-      }
-
-      document.querySelectorAll('[data-check]').forEach((b, i) => {
-        b.checked = Boolean(checklist[i]);
-      });
-
-      renderSidebar();
-      renderEditorGrid();
-      syncActiveLessonUI();
-      updateStats();
-
-      if (cloudDbUrl) {
-        pullFromCloud();
-      }
-    }
-
     function syncActiveLessonUI() {
       const lesson = getActiveLesson();
-      const titleEl = document.getElementById('active-lesson-title');
-      if (titleEl) titleEl.textContent = lesson.title;
+      if (!lesson) return;
+      document.getElementById('active-lesson-title').textContent = lesson.title;
+      document.getElementById('comment-input').value = lesson.comment || '';
+      document.getElementById('comment-readonly-box').textContent = lesson.comment || '등록된 코멘트가 없습니다.';
 
       const fkBar = document.getElementById('fk-scenario-bar');
-      const s1 = document.getElementById('step-btn-1');
-      const s2 = document.getElementById('step-btn-2');
-      const s3 = document.getElementById('step-btn-3');
+      const earlyWrap = document.getElementById('early-commit-wrap');
+      const s1 = document.getElementById('step-label-1');
+      const s2 = document.getElementById('step-label-2');
+      const s3 = document.getElementById('step-label-3');
+
       if (lesson.scenario === 'freekick') {
-        if (fkBar) fkBar.classList.remove('hidden');
-        if (s1) s1.textContent = '1단계: 벽 정렬 확인';
-        if (s2) s2.textContent = '2단계: 감아차기 출발';
-        if (s3) s3.textContent = '3단계: 결과 확인';
+        fkBar.classList.remove('hidden');
+        fkBar.classList.add('flex');
+        earlyWrap.classList.add('hidden');
+        s1.textContent = '1단계: 벽 정렬 확인';
+        s2.textContent = '2단계: 감아차기 출발';
+        s3.textContent = '3단계: 결과 확인';
       } else {
-        if (fkBar) fkBar.classList.add('hidden');
-        if (s1) s1.textContent = '1단계: 우측 툭, 툭';
-        if (s2) s2.textContent = '2단계: 반차단 & 열림';
-        if (s3) s3.textContent = '3단계: 다이빙 세이브!';
+        fkBar.classList.add('hidden');
+        fkBar.classList.remove('flex');
+        earlyWrap.classList.remove('hidden');
+        s1.textContent = '1단계: 우측 툭, 툭';
+        s2.textContent = '2단계: 반차단 & 열림';
+        s3.textContent = '3단계: 다이빙 세이브!';
       }
 
-      const commentInput = document.getElementById('active-comment-input');
-      if (commentInput) commentInput.value = lesson.comment || '';
-
-      const readonlyBox = document.getElementById('comment-readonly-box');
-      if (readonlyBox) {
-        readonlyBox.textContent = lesson.comment && lesson.comment.trim()
-          ? lesson.comment
-          : '아직 등록된 코칭 메모가 없습니다.';
-      }
-      renderStamp(lesson);
-      applyModeUI();
-    }
-
-    function applyModeUI() {
-      const modeBtn = document.getElementById('btn-mode-toggle');
-      const newLessonBtn = document.getElementById('btn-new-lesson');
-      const editRow = document.getElementById('comment-edit-row');
-      const readonlyBox = document.getElementById('comment-readonly-box');
-
-      if (isAdmin) {
-        if (modeBtn) {
-          modeBtn.textContent = '관리자 모드 (편집중)';
-          modeBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 font-bold text-xs transition cursor-pointer';
-        }
-        if (newLessonBtn) newLessonBtn.classList.remove('hidden');
-        if (editRow) editRow.classList.remove('hidden');
-        if (readonlyBox) readonlyBox.classList.add('hidden');
+      const btn = document.getElementById('stamp-btn');
+      const icon = document.getElementById('stamp-icon');
+      const text = document.getElementById('stamp-text');
+      const dateEl = document.getElementById('stamp-date');
+      if (lesson.stamped) {
+        btn.className = 'w-20 h-20 rounded-full border-4 border-rose-500 bg-rose-500/15 flex flex-col items-center justify-center gap-0.5 -rotate-6 transition active:scale-95 cursor-pointer';
+        icon.textContent = '★ NO.1 ★';
+        icon.className = 'text-[9px] font-black text-rose-400';
+        text.textContent = '확인 완료';
+        text.className = 'text-xs font-black text-rose-300';
+        dateEl.textContent = lesson.stampDate || '';
+        dateEl.classList.remove('hidden');
       } else {
-        if (modeBtn) {
-          modeBtn.textContent = '가족 모드 (잠금)';
-          modeBtn.className = 'px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-slate-300 font-bold text-xs transition cursor-pointer';
-        }
-        if (newLessonBtn) newLessonBtn.classList.add('hidden');
-        if (editRow) editRow.classList.add('hidden');
-        if (readonlyBox) readonlyBox.classList.remove('hidden');
+        btn.className = 'w-20 h-20 rounded-full border-2 border-dashed border-obsidian-600 bg-obsidian-800/60 hover:bg-obsidian-800 flex flex-col items-center justify-center gap-0.5 transition active:scale-95 cursor-pointer';
+        icon.textContent = '눌러서';
+        icon.className = 'text-[10px] font-bold text-slate-400';
+        text.textContent = '확인!';
+        text.className = 'text-xs font-black text-gold-400';
+        dateEl.classList.add('hidden');
       }
-    }
-
-    function toggleAdminMode() {
-      isAdmin = !isAdmin;
-      applyModeUI();
     }
 
     function saveActiveComment() {
       if (!isAdmin) return;
       const lesson = getActiveLesson();
-      lesson.comment = document.getElementById('active-comment-input').value.trim();
-      saveStore();
-      syncActiveLessonUI();
-      const toast = document.getElementById('comment-saved-toast');
-      toast.classList.remove('opacity-0');
-      setTimeout(() => toast.classList.add('opacity-0'), 1500);
-    }
-
-    function renderStamp(lesson) {
-      const btn = document.getElementById('stamp-btn');
-      const icon = document.getElementById('stamp-icon');
-      const text = document.getElementById('stamp-text');
-      const dateEl = document.getElementById('stamp-date');
-      const hint = document.getElementById('stamp-hint');
-
-      if (lesson.stamped) {
-        btn.className = 'w-24 h-24 rounded-full border-4 border-rose-500 bg-rose-500/15 flex flex-col items-center justify-center gap-0.5 shadow-lg shadow-rose-500/20 -rotate-6 transition-all transform active:scale-95 cursor-pointer';
-        icon.textContent = '★ NO.1 ★';
-        icon.className = 'text-[10px] font-black text-rose-400 tracking-wider';
-        text.textContent = '확인 완료';
-        text.className = 'text-sm font-black text-rose-400';
-        dateEl.textContent = lesson.stampDate;
-        dateEl.classList.remove('hidden');
-        hint.textContent = '다시 누르면 도장이 취소됩니다';
-      } else {
-        btn.className = 'w-24 h-24 rounded-full border-2 border-dashed border-obsidian-600 bg-obsidian-900/60 hover:bg-obsidian-700/60 flex flex-col items-center justify-center gap-0.5 transition-all transform active:scale-95 cursor-pointer';
-        icon.textContent = '눌러서';
-        icon.className = 'text-xs font-bold text-slate-400';
-        text.textContent = '확인!';
-        text.className = 'text-sm font-black text-white';
-        dateEl.classList.add('hidden');
-        hint.textContent = '다 봤으면 도장을 눌러주세요';
-      }
+      lesson.comment = document.getElementById('comment-input').value;
+      document.getElementById('comment-readonly-box').textContent = lesson.comment;
+      saveStore(true);
+      const t = document.getElementById('comment-saved-toast');
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 1600);
     }
 
     function toggleActiveStamp() {
@@ -900,463 +764,90 @@
       } else {
         lesson.stampDate = '';
       }
-      saveStore();
-      renderStamp(lesson);
+      saveStore(true);
+      syncActiveLessonUI();
       renderSidebar();
-    }
-
-    function updateChecklist() {
-      checklist = Array.from(document.querySelectorAll('[data-check]')).map(b => b.checked);
-      saveStore();
     }
 
     function openAddLessonModal() {
-      document.getElementById('add-lesson-modal').classList.remove('hidden');
-      document.getElementById('add-lesson-modal').classList.add('flex');
+      if (!isAdmin) return;
+      const m = document.getElementById('add-lesson-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
+
     function closeAddLessonModal() {
-      document.getElementById('add-lesson-modal').classList.add('hidden');
-      document.getElementById('add-lesson-modal').classList.remove('flex');
+      const m = document.getElementById('add-lesson-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
+
     function createLesson() {
+      if (!isAdmin) return;
       const title = document.getElementById('new-lesson-title').value.trim() || `새 전술 레슨 ${lessons.length + 1}`;
       const scenario = document.getElementById('new-lesson-scenario').value;
-      const desc = document.getElementById('new-lesson-desc').value.trim() || '가족들과 함께 확인하는 골키퍼 전술 레슨입니다.';
-      const id = 'lesson-' + Date.now();
-      lessons.push({ id, title, scenario, desc, comment: '', stamped: false, stampDate: '' });
-      activeLessonId = id;
-      saveStore();
-      renderSidebar();
-      renderEditorGrid();
-      syncActiveLessonUI();
-      document.getElementById('new-lesson-title').value = '';
-      document.getElementById('new-lesson-desc').value = '';
+      const desc = document.getElementById('new-lesson-desc').value.trim();
+      const id = `lesson-${Date.now()}`;
+      lessons.push({ id, title, scenario, desc, comment: desc, stamped: false, stampDate: '' });
+      saveStore(true);
       closeAddLessonModal();
+      renderEditorGrid();
+      selectLesson(id);
       switchTab('studio');
     }
+
     function deleteLesson(id) {
-      if (lessons.length <= 1) return;
+      if (!isAdmin || lessons.length <= 1) return;
       lessons = lessons.filter(l => l.id !== id);
       if (activeLessonId === id) activeLessonId = lessons[0].id;
-      saveStore();
+      saveStore(true);
       renderSidebar();
       renderEditorGrid();
       syncActiveLessonUI();
     }
 
-    function exportBackupJson() {
-      const blob = new Blob([JSON.stringify({ lessons, checklist }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'gkd_studio_backup.json';
-      a.click();
+    function syncChecklistUI() {
+      const boxes = document.querySelectorAll('[data-check]');
+      let done = 0;
+      boxes.forEach((b, i) => {
+        b.checked = Boolean(checklist[i]);
+        if (b.checked) done++;
+      });
+      document.getElementById('checklist-progress').textContent = `${done} / ${boxes.length}`;
     }
-    function importBackupJson(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (Array.isArray(parsed.lessons) && parsed.lessons.length > 0) {
-            lessons = parsed.lessons;
-            activeLessonId = lessons[0].id;
-          }
-          if (Array.isArray(parsed.checklist)) {
-            checklist = parsed.checklist;
-            document.querySelectorAll('[data-check]').forEach((b, i) => { b.checked = Boolean(checklist[i]); });
-          }
-          saveStore();
-          renderSidebar();
-          renderEditorGrid();
-          syncActiveLessonUI();
-          drawFrame();
-        } catch (err) {
-          console.error(err);
-        }
-      };
-      reader.readAsText(file);
+
+    function updateChecklist() {
+      const boxes = document.querySelectorAll('[data-check]');
+      checklist = Array.from(boxes).map(b => b.checked);
+      saveStore(true);
+      syncChecklistUI();
     }
 
     // =========================================================================
-    // 3. Tactical Simulation Engine (Exact Kicker & Keeper View Geometry)
+    // Free-kick Tactical Canvas (Lesson 2)
     // =========================================================================
-    function getSimState(t) {
-      const earlyCommit = document.getElementById('toggle-early-commit').checked;
-      const isDribble = getActiveLesson().scenario === 'dribble';
-
-      const shotStart = { x: isDribble ? 4.2 : 3.4, y: 12.6 };
-      const shotCtrl  = { x: isDribble ? 5.6 : 4.8, y: 6.4 };
-      const shotEnd   = { x: 2.95, y: 0.45 };
-
-      let attX = -3.8, attY = 14.0, attKick = 0;
-      let defX = -1.9, defY = 8.8;
-      let gkX = 0.0, gkY = 0.85, gkDive = 0, gkDir = 1;
-      let ballX = attX + 0.65, ballY = attY - 0.55;
-
-      if (t < 2.2) {
-        const p = easeInOut(clamp(t / 2.2, 0, 1));
-        attX = lerp(-3.8, 0.2, p);
-        attY = lerp(14.0, 13.3, p);
-        defX = lerp(-1.9, -0.35, p);
-        defY = lerp(8.8, 8.2, p);
-        ballX = attX + 0.7;
-        ballY = attY - 0.5;
-        gkX = lerp(0.0, 0.35, p);
-      } else if (t < 4.1) {
-        const p = easeInOut(clamp((t - 2.2) / 1.9, 0, 1));
-        attX = lerp(0.2, shotStart.x, p);
-        attY = lerp(13.3, shotStart.y, p);
-        defX = lerp(-0.35, 0.35, p);
-        defY = lerp(8.2, 7.6, p);
-        attKick = clamp((p - 0.55) / 0.45, 0, 1);
-        ballX = attX + 0.6;
-        ballY = attY - 0.45;
-        gkX = earlyCommit ? lerp(0.35, -2.5, p) : lerp(0.35, 1.15, p);
-      } else {
-        const p = easeOut(clamp((t - 4.1) / 1.4, 0, 1));
-        attX = shotStart.x; attY = shotStart.y;
-        defX = 0.35; defY = 7.6;
-        attKick = 1;
-        const bp = quadBezier(shotStart, shotCtrl, shotEnd, p);
-        ballX = bp.x; ballY = bp.y;
-        if (earlyCommit) {
-          gkX = lerp(-2.5, -3.1, p);
-          gkDive = clamp(p * 1.1, 0, 1);
-          gkDir = -1;
-        } else {
-          const dp = easeOut(clamp((t - 4.18) / 1.05, 0, 1));
-          gkX = lerp(1.15, shotEnd.x, dp);
-          gkDive = dp;
-          gkDir = 1;
-        }
-      }
-
-      return {
-        t, earlyCommit,
-        attacker: { x: attX, y: attY, kick: attKick },
-        defender: { x: defX, y: defY },
-        gk: { x: gkX, y: gkY, dive: gkDive, dir: gkDir },
-        ball: { x: ballX, y: ballY },
-        shotStart, shotCtrl, shotEnd
-      };
+    function setFkScenario(s) {
+      fkScenario = s;
+      document.querySelectorAll('.fk-btn').forEach(btn => {
+        const active = btn.dataset.fk === s;
+        btn.className = active
+          ? 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-600 text-white cursor-pointer'
+          : 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-obsidian-800 text-slate-300 border border-obsidian-700 cursor-pointer';
+      });
+      simTime = 0;
+      drawFrame();
     }
 
-    function drawPitchBackground(c, w, h, view) {
-      const skyH = h * (view === 'kicker' ? 0.22 : 0.2);
-      const skyGrad = c.createLinearGradient(0, 0, 0, skyH);
-      skyGrad.addColorStop(0, '#0f172a');
-      skyGrad.addColorStop(1, '#1e293b');
-      c.fillStyle = skyGrad;
-      c.fillRect(0, 0, w, skyH);
-
-      const grassGrad = c.createLinearGradient(0, skyH, 0, h);
-      grassGrad.addColorStop(0, '#2a6f3d');
-      grassGrad.addColorStop(1, '#1b4d2a');
-      c.fillStyle = grassGrad;
-      c.fillRect(0, skyH, w, h - skyH);
-
-      c.fillStyle = 'rgba(255,255,255,0.035)';
-      for (let i = 0; i < 8; i += 2) {
-        c.fillRect((w / 8) * i, skyH, w / 8, h - skyH);
-      }
-
-      c.strokeStyle = 'rgba(255,255,255,0.82)';
-      c.lineWidth = 2;
-      c.beginPath();
-      c.moveTo(w * 0.14, skyH + h * 0.08);
-      c.lineTo(w * 0.86, skyH + h * 0.08);
-      c.lineTo(w * 0.96, h * 0.92);
-      c.lineTo(w * 0.04, h * 0.92);
-      c.closePath();
-      c.stroke();
-
-      if (view === 'kicker') {
-        const gL = w * 0.28, gR = w * 0.72, gT = skyH - h * 0.12, gB = skyH + h * 0.08;
-        c.fillStyle = 'rgba(255,255,255,0.08)';
-        c.fillRect(gL, gT, gR - gL, gB - gT);
-        c.strokeStyle = '#ffffff';
-        c.lineWidth = 3;
-        c.strokeRect(gL, gT, gR - gL, gB - gT);
-      }
-    }
-
-    function drawPlayer(c, x, y, scale, opts) {
-      c.save();
-      c.translate(x, y);
-      if (opts.dive && opts.dive > 0.02) {
-        c.rotate((opts.diveDir || 1) * opts.dive * 1.15);
-        c.translate(0, -opts.dive * 8 * scale);
-      }
-      const s = scale;
-      c.fillStyle = 'rgba(0,0,0,0.28)';
-      c.beginPath(); c.ellipse(0, 4 * s, 14 * s, 5 * s, 0, 0, Math.PI * 2); c.fill();
-
-      c.lineWidth = Math.max(2, 6 * s);
-      c.lineCap = 'round';
-      c.strokeStyle = opts.socks;
-      const kickSwing = (opts.kick || 0) * 14 * s;
-      c.beginPath();
-      c.moveTo(-5 * s, -18 * s); c.lineTo(-6 * s, 0);
-      c.moveTo(5 * s, -18 * s); c.lineTo(6 * s + kickSwing, -kickSwing * 0.35);
-      c.stroke();
-
-      c.fillStyle = opts.shorts;
-      c.fillRect(-10 * s, -24 * s, 20 * s, 11 * s);
-
-      c.fillStyle = opts.jersey;
-      c.beginPath(); c.roundRect(-12 * s, -48 * s, 24 * s, 26 * s, 6 * s); c.fill();
-
-      c.strokeStyle = opts.jersey;
-      c.lineWidth = Math.max(2, 5.5 * s);
-      const armSpread = opts.isGK ? 22 * s : 16 * s;
-      const armY = opts.isGK ? -38 * s : -30 * s;
-      c.beginPath();
-      c.moveTo(-11 * s, -43 * s); c.lineTo(-armSpread, armY);
-      c.moveTo(11 * s, -43 * s); c.lineTo(armSpread, armY);
-      c.stroke();
-
-      if (opts.isGK) {
-        c.fillStyle = '#ffffff';
-        c.beginPath();
-        c.arc(-armSpread, armY, 4.5 * s, 0, Math.PI * 2);
-        c.arc(armSpread, armY, 4.5 * s, 0, Math.PI * 2);
-        c.fill();
-      }
-
-      c.fillStyle = '#f1c27d';
-      c.beginPath(); c.arc(0, -58 * s, 9.5 * s, 0, Math.PI * 2); c.fill();
-
-      c.fillStyle = '#1f2937';
-      c.beginPath();
-      if (opts.facing === 'back') c.arc(0, -59 * s, 9.8 * s, 0, Math.PI * 2);
-      else c.arc(0, -61 * s, 9.8 * s, Math.PI, 0);
-      c.fill();
-
-      if (opts.facing !== 'back') {
-        c.fillStyle = '#111827';
-        c.beginPath();
-        c.arc(-3 * s, -57 * s, 1.3 * s, 0, Math.PI * 2);
-        c.arc(3 * s, -57 * s, 1.3 * s, 0, Math.PI * 2);
-        c.fill();
-      }
-
-      c.fillStyle = opts.isGK ? '#0b1120' : '#ffffff';
-      c.font = `900 ${Math.max(8, Math.round(12 * s))}px "Noto Sans KR", sans-serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(opts.number || '', 0, -35 * s);
-      c.restore();
-    }
-
-    function drawBall(c, x, y, r) {
-      c.save();
-      c.fillStyle = 'rgba(0,0,0,0.28)';
-      c.beginPath(); c.ellipse(x, y + r * 0.8, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ffffff'; c.strokeStyle = '#0f172a'; c.lineWidth = 1.4;
-      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = '#0f172a';
-      c.beginPath(); c.arc(x, y, r * 0.34, 0, Math.PI * 2); c.fill();
-      c.restore();
-    }
-
-    function renderMainPitch(state) {
+    function renderFreeKickPitch() {
       const w = pitchCanvas.width;
       const h = pitchCanvas.height;
-      const scale = Math.min(w / 620, h / 360);
-      const showShot = document.getElementById('toggle-shot-path').checked;
-
       ctx.clearRect(0, 0, w, h);
-      drawPitchBackground(ctx, w, h, currentView);
 
-      if (currentView === 'kicker') {
-        const kx = px => w * 0.5 + px * (w * 0.052);
-        const ky = py => h * 0.30 + (py / 16.5) * (h * 0.58);
-        const defX = kx(state.defender.x), defY = ky(state.defender.y);
-        const attX = kx(state.attacker.x), attY = ky(state.attacker.y);
-        const gY = h * 0.30;
-
-        ctx.fillStyle = 'rgba(217, 119, 6, 0.28)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(defX, defY - 12);
-        ctx.lineTo(w * 0.28, gY);
-        ctx.lineTo(w * 0.5, gY);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        const p0 = { x: kx(state.shotStart.x), y: ky(state.shotStart.y) - 4 };
-        const p1 = { x: kx(state.shotCtrl.x), y: ky(state.shotCtrl.y) };
-        const p2 = { x: kx(state.shotEnd.x), y: gY - 8 * scale };
-
-        if (showShot) {
-          ctx.save();
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = Math.max(3, scale * 3.8);
-          ctx.setLineDash([9, 6]);
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y); ctx.stroke();
-          ctx.restore();
-        }
-
-        drawPlayer(ctx, kx(state.gk.x), gY + 6 * scale, scale * 0.85, { jersey: '#f5c518', shorts: '#0b1120', socks: '#f5c518', number: '1', facing: 'front', isGK: true, dive: state.gk.dive, diveDir: state.gk.dir });
-        drawPlayer(ctx, defX, defY, scale * 0.96, { jersey: '#1d4ed8', shorts: '#0f172a', socks: '#1d4ed8', number: '4', facing: 'front' });
-        drawPlayer(ctx, attX, attY, scale * 1.12, { jersey: '#dc2626', shorts: '#f8fafc', socks: '#dc2626', number: '9', facing: 'back', kick: state.attacker.kick });
-
-        let bx = kx(state.ball.x), by = ky(state.ball.y);
-        if (state.t > 4.1) {
-          const bp = quadBezier(p0, p1, p2, easeOut(clamp((state.t - 4.1) / 1.4, 0, 1)));
-          bx = bp.x; by = bp.y;
-        }
-        drawBall(ctx, bx, by, Math.max(6, scale * 7.5));
-      } else {
-        const mx = px => w * 0.5 - px * (w * 0.056);
-        const my = py => h * 0.88 - py * (h * 0.041);
-        const defX = mx(state.defender.x), defY = my(state.defender.y);
-        const attX = mx(state.attacker.x), attY = my(state.attacker.y);
-        const gY = h * 0.92;
-
-        ctx.fillStyle = 'rgba(217, 119, 6, 0.28)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(defX, defY - 12);
-        ctx.lineTo(w * 0.5, gY);
-        ctx.lineTo(w * 0.92, gY);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        const p0 = { x: mx(state.shotStart.x), y: my(state.shotStart.y) - 4 };
-        const p1 = { x: mx(state.shotCtrl.x), y: my(state.shotCtrl.y) };
-        const p2 = { x: mx(state.shotEnd.x), y: h * 0.80 };
-
-        if (showShot) {
-          ctx.save();
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = Math.max(3, scale * 3.8);
-          ctx.setLineDash([9, 6]);
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y); ctx.stroke();
-          ctx.restore();
-        }
-
-        drawPlayer(ctx, attX, attY, scale * 0.72, { jersey: '#dc2626', shorts: '#f8fafc', socks: '#dc2626', number: '9', facing: 'front', kick: state.attacker.kick });
-
-        let bx = mx(state.ball.x), by = my(state.ball.y);
-        if (state.t > 4.1) {
-          const bp = quadBezier(p0, p1, p2, easeOut(clamp((state.t - 4.1) / 1.4, 0, 1)));
-          bx = bp.x; by = bp.y;
-          drawBall(ctx, bx, by, Math.max(6.5, scale * 8.2));
-        } else {
-          drawBall(ctx, bx, by, Math.max(5.5, scale * 6.5));
-        }
-
-        drawPlayer(ctx, defX, defY, scale * 0.96, { jersey: '#1d4ed8', shorts: '#0f172a', socks: '#1d4ed8', number: '4', facing: 'back' });
-
-        let gkSX = mx(state.gk.x), gkSY = h * 0.91;
-        if (state.t > 4.1 && !state.earlyCommit) {
-          const dp = easeOut(clamp((state.t - 4.18) / 1.05, 0, 1));
-          gkSX = lerp(mx(1.15), p2.x, dp);
-          gkSY = lerp(h * 0.91, p2.y + 18, dp);
-        }
-        drawPlayer(ctx, gkSX, gkSY, scale * 1.12, { jersey: '#f5c518', shorts: '#0b1120', socks: '#f5c518', number: '1', facing: 'back', isGK: true, dive: state.gk.dive, diveDir: -state.gk.dir });
-      }
-    }
-
-    function renderMinimap(state) {
-      const w = miniCanvas.width, h = miniCanvas.height;
-      mctx.clearRect(0, 0, w, h);
-      mctx.fillStyle = '#070b14';
-      mctx.fillRect(0, 0, w, h);
-
-      const boxL = w * 0.1, boxR = w * 0.9, boxT = h * 0.16, boxB = h * 0.92;
-      mctx.strokeStyle = 'rgba(255,255,255,0.6)';
-      mctx.lineWidth = 1.2;
-      mctx.strokeRect(boxL, boxT, boxR - boxL, boxB - boxT);
-      mctx.strokeStyle = '#ffffff';
-      mctx.strokeRect(w * 0.3, h * 0.06, w * 0.4, boxT - h * 0.06);
-
-      const mx = px => w * 0.5 + (px / 11) * (w * 0.38);
-      const my = py => boxT + (py / 16.5) * (boxB - boxT);
-
-      mctx.fillStyle = 'rgba(217, 119, 6, 0.38)';
-      mctx.beginPath();
-      mctx.moveTo(mx(state.defender.x), my(state.defender.y));
-      mctx.lineTo(w * 0.3, boxT); mctx.lineTo(w * 0.5, boxT);
-      mctx.closePath(); mctx.fill();
-
-      if (document.getElementById('toggle-shot-path').checked) {
-        mctx.strokeStyle = '#38bdf8'; mctx.lineWidth = 1.6; mctx.setLineDash([4, 3]);
-        mctx.beginPath(); mctx.moveTo(mx(state.shotStart.x), my(state.shotStart.y));
-        mctx.quadraticCurveTo(mx(state.shotCtrl.x), my(state.shotCtrl.y), mx(state.shotEnd.x), my(state.shotEnd.y));
-        mctx.stroke(); mctx.setLineDash([]);
-      }
-
-      mctx.fillStyle = '#f5c518'; mctx.beginPath(); mctx.arc(mx(state.gk.x), my(state.gk.y), 4, 0, Math.PI * 2); mctx.fill();
-      mctx.fillStyle = '#2563eb'; mctx.beginPath(); mctx.arc(mx(state.defender.x), my(state.defender.y), 4, 0, Math.PI * 2); mctx.fill();
-      mctx.fillStyle = '#ef4444'; mctx.beginPath(); mctx.arc(mx(state.attacker.x), my(state.attacker.y), 4, 0, Math.PI * 2); mctx.fill();
-      mctx.fillStyle = '#ffffff'; mctx.beginPath(); mctx.arc(mx(state.ball.x), my(state.ball.y), 2.3, 0, Math.PI * 2); mctx.fill();
-    }
-
-    function updateCommentary(state) {
-      const t = state.t;
-      const stepEl = document.getElementById('commentary-step');
-      const titleEl = document.getElementById('commentary-title');
-      const bodyEl = document.getElementById('commentary-body');
-      const phaseLabel = document.getElementById('canvas-phase-label');
-
-      if (t < 2.2) {
-        stepEl.textContent = '1단계';
-        titleEl.textContent = '우측으로 툭, 툭';
-        phaseLabel.textContent = '1단계: 우측으로 툭, 툭';
-        bodyEl.textContent = '빨간 공격수가 파란 수비수 4번을 피해 우측으로 공을 두 번 짧게 치며 각도를 만듭니다. 키퍼는 발을 가볍게 움직이며 중심을 중앙에 둡니다.';
-      } else if (t < 4.1) {
-        stepEl.textContent = '2단계';
-        titleEl.textContent = '수비수 반차단 & 상체 열림';
-        phaseLabel.textContent = '2단계: 수비수 반차단 & 상체 열림';
-        bodyEl.textContent = state.earlyCommit
-          ? '키퍼가 슈팅이 나오기도 전에 왼쪽으로 미리 쏠렸습니다! 오른쪽 열린 코스가 그대로 드러납니다.'
-          : '수비수 4번이 공격수를 정면으로 마주 보며 절반을 막아주고, 공격수의 어깨와 골반이 열리며 슛 코스가 정해집니다.';
-      } else {
-        stepEl.textContent = '3단계';
-        titleEl.textContent = state.earlyCommit ? '조기 쏠림 실점 위험!' : '다이빙 세이브!';
-        phaseLabel.textContent = state.earlyCommit ? '3단계: 반대쪽으로 실점!' : '3단계: 다이빙 세이브!';
-        bodyEl.textContent = state.earlyCommit
-          ? '너무 일찍 쏠리면 반대쪽으로 감아 찬 공에 반응할 수 없습니다. 끝까지 기다렸다 뛰는 습관이 중요합니다.'
-          : '기다렸다가 공의 궤적을 끝까지 읽은 김도윤 키퍼(1번)가 정확한 지점으로 다이빙해 막아냈습니다!';
-      }
-
-      if (t >= 5.3) {
-        resultBanner.classList.remove('opacity-0', 'scale-95');
-        resultBanner.classList.add('opacity-100', 'scale-100');
-        if (state.earlyCommit) {
-          resultBannerInner.textContent = '너무 일찍 쏠렸어요! (실점 위험)';
-          resultBannerInner.className = 'px-5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-sm sm:text-base shadow-2xl border-2 border-white';
-        } else {
-          resultBannerInner.textContent = '나이스 세이브! (SAVE!)';
-          resultBannerInner.className = 'px-5 py-1.5 rounded-xl bg-gold-500 text-obsidian-950 font-black text-sm sm:text-base shadow-2xl border-2 border-white';
-        }
-      } else {
-        resultBanner.classList.add('opacity-0', 'scale-95');
-        resultBanner.classList.remove('opacity-100', 'scale-100');
-      }
-    }
-
-    function renderFreeKickPitch(t) {
-      const w = pitchCanvas.width;
-      const h = pitchCanvas.height;
-      const showShot = document.getElementById('toggle-shot-path').checked;
-
-      // Top-down tactical pitch background
-      ctx.clearRect(0, 0, w, h);
-      const grassGrad = ctx.createLinearGradient(0, 0, 0, h);
-      grassGrad.addColorStop(0, '#1b4d2a');
-      grassGrad.addColorStop(1, '#256638');
-      ctx.fillStyle = grassGrad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.035)';
-      for (let i = 0; i < 8; i += 2) {
-        ctx.fillRect((w / 8) * i, 0, w / 8, h);
+      // Grass stripes
+      const stripes = 8;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#246635' : '#1f592e';
+        ctx.fillRect((w / stripes) * i, 0, w / stripes, h);
       }
 
       // Penalty box
@@ -1365,209 +856,294 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(boxL, boxT, boxR - boxL, boxB - boxT);
 
-      // Goal frame
-      const goalL = w * 0.32, goalR = w * 0.68, goalT = h * 0.08;
-      ctx.fillStyle = 'rgba(255,255,255,0.1)';
-      ctx.fillRect(goalL, goalT, goalR - goalL, boxT - goalT);
+      // Goal
+      const gL = w * 0.34, gR = w * 0.66, gT = h * 0.08;
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 3;
-      ctx.strokeRect(goalL, goalT, goalR - goalL, boxT - goalT);
+      ctx.strokeRect(gL, gT, gR - gL, boxT - gT);
 
-      // Ball & kicker (right side outside the box)
-      const ball = { x: w * 0.76, y: h * 0.81 };
-      const isRightFoot = fkScenario === 'right_good' || fkScenario === 'right_bad';
-      const isGoodWall  = fkScenario === 'right_good' || fkScenario === 'left_good';
+      const isRight = fkScenario === 'right_good' || fkScenario === 'right_bad';
+      const isGood = fkScenario === 'right_good' || fkScenario === 'left_good';
 
-      // Wall alignment (4 defenders)
-      const wallOnRight = fkScenario === 'right_good' || fkScenario === 'left_bad';
-      const wallCenterX = wallOnRight ? w * 0.69 : w * 0.555;
-      const wallY = h * 0.50;
-      const wallGap = w * 0.028;
+      // Wall center X (fixed left_good shifted LEFT to 0.555!)
+      let wallCenterX = w * 0.64;
+      if (fkScenario === 'left_good') wallCenterX = w * 0.555;
+      if (fkScenario === 'right_bad') wallCenterX = w * 0.555;
+      if (fkScenario === 'left_bad') wallCenterX = w * 0.66;
+      const wallY = h * 0.52;
 
-      // Sightline guide from ball to goal posts
+      const kickerX = w * 0.76, kickerY = h * 0.84;
+      const ballStart = { x: w * 0.74, y: h * 0.76 };
+      const gkX = isRight ? w * 0.44 : w * 0.58;
+      const gkY = boxT + 8;
+
+      // Sightlines from ball to goalposts
       ctx.save();
-      ctx.strokeStyle = 'rgba(245, 197, 24, 0.35)';
+      ctx.strokeStyle = 'rgba(245, 197, 24, 0.38)';
+      ctx.setLineDash([6, 5]);
       ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 5]);
       ctx.beginPath();
-      if (wallOnRight) {
-        ctx.moveTo(ball.x, ball.y); ctx.lineTo(goalR, boxT);
-        ctx.moveTo(ball.x, ball.y); ctx.lineTo(w * 0.50, boxT);
-      } else {
-        ctx.moveTo(ball.x, ball.y); ctx.lineTo(goalL, boxT);
-        ctx.moveTo(ball.x, ball.y); ctx.lineTo(w * 0.56, boxT);
-      }
+      ctx.moveTo(ballStart.x, ballStart.y);
+      ctx.lineTo(isRight ? gR : gL, boxT);
+      ctx.moveTo(ballStart.x, ballStart.y);
+      ctx.lineTo(wallCenterX, wallY);
       ctx.stroke();
       ctx.restore();
 
-      // GK position
-      const gkX = wallOnRight ? w * 0.43 : w * 0.58;
-      const gkY = boxT + h * 0.035;
+      const progress = easeOut(clamp((simTime - 1.2) / 3.4, 0, 1));
 
-      // Curves based on kicker foot & wall position
-      const curves = [];
       if (fkScenario === 'right_good') {
-        curves.push({
-          label: '벽 차단!',
-          color: '#ef4444',
-          p0: ball,
-          p1: { x: w * 0.79, y: h * 0.63 },
-          p2: { x: wallCenterX + wallGap * 1.2, y: wallY + 4 },
-          result: 'block'
-        });
+        const hit = { x: wallCenterX + 18, y: wallY + 4 };
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(ballStart.x, ballStart.y);
+        ctx.quadraticCurveTo(w * 0.74, h * 0.62, hit.x, hit.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const bp = quadBezier(ballStart, { x: w * 0.74, y: h * 0.62 }, hit, progress);
+        drawBallSimple(bp.x, bp.y, 7);
       } else if (fkScenario === 'left_good') {
-        curves.push(
-          { label: '① 아웃', color: '#38bdf8', p0: ball, p1: { x: w * 0.62, y: h * 0.36 }, p2: { x: w * 0.80, y: goalT + 6 }, result: 'out' },
-          { label: '② 아웃', color: '#38bdf8', p0: ball, p1: { x: w * 0.56, y: h * 0.39 }, p2: { x: w * 0.71, y: goalT + 6 }, result: 'out' },
-          { label: '③ 세이브', color: '#facc15', p0: ball, p1: { x: w * 0.51, y: h * 0.42 }, p2: { x: gkX + 12, y: gkY + 4 }, result: 'save' }
-        );
-      } else if (fkScenario === 'right_bad') {
-        curves.push(
-          { label: '① 골!', color: '#f43f5e', p0: ball, p1: { x: w * 0.83, y: h * 0.46 }, p2: { x: goalR - 14, y: goalT + 14 }, result: 'goal' },
-          { label: '② 골!', color: '#f43f5e', p0: ball, p1: { x: w * 0.64, y: h * 0.42 }, p2: { x: w * 0.45, y: goalT + 16 }, result: 'goal' }
-        );
-      } else {
-        curves.push(
-          { label: '① 골!', color: '#f43f5e', p0: ball, p1: { x: w * 0.34, y: h * 0.60 }, p2: { x: goalL + 16, y: goalT + 14 }, result: 'goal' },
-          { label: '② 골!', color: '#f43f5e', p0: ball, p1: { x: w * 0.48, y: h * 0.52 }, p2: { x: w * 0.48, y: goalT + 14 }, result: 'goal' }
-        );
-      }
-
-      // Draw trajectory arcs
-      if (showShot) {
-        curves.forEach(c => {
+        const paths = [
+          { ctrl: { x: w * 0.78, y: h * 0.42 }, end: { x: w * 0.78, y: h * 0.14 }, color: '#38bdf8', label: '① 아웃' },
+          { ctrl: { x: w * 0.69, y: h * 0.42 }, end: { x: w * 0.70, y: h * 0.13 }, color: '#38bdf8', label: '② 아웃' },
+          { ctrl: { x: w * 0.61, y: h * 0.42 }, end: { x: gkX + 4, y: gkY + 6 }, color: '#f5c518', label: '③ 세이브' }
+        ];
+        paths.forEach((p, idx) => {
           ctx.save();
-          ctx.strokeStyle = c.color;
-          ctx.lineWidth = 3;
-          ctx.setLineDash([8, 6]);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2.6;
+          ctx.setLineDash([7, 5]);
           ctx.beginPath();
-          ctx.moveTo(c.p0.x, c.p0.y);
-          ctx.quadraticCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y);
+          ctx.moveTo(ballStart.x, ballStart.y);
+          ctx.quadraticCurveTo(p.ctrl.x, p.ctrl.y, p.end.x, p.end.y);
           ctx.stroke();
           ctx.restore();
 
-          ctx.fillStyle = c.color;
-          ctx.font = 'bold 11px "Noto Sans KR", sans-serif';
-          if (c.result === 'save') {
-            ctx.textAlign = 'right';
-            ctx.fillText(c.label, gkX - 18, gkY + 3);
-          } else {
-            ctx.textAlign = 'center';
-            ctx.fillText(c.label, c.p2.x, c.p2.y - 8);
-          }
+          ctx.fillStyle = p.color;
+          ctx.font = '900 11px "Noto Sans KR", sans-serif';
+          ctx.textAlign = idx === 2 ? 'right' : 'center';
+          const lx = idx === 2 ? gkX - 18 : p.end.x;
+          const ly = idx === 2 ? gkY + 12 : p.end.y - 6;
+          ctx.fillText(p.label, lx, ly);
         });
+        const bp = quadBezier(ballStart, paths[2].ctrl, paths[2].end, progress);
+        drawBallSimple(bp.x, bp.y, 7);
+      } else {
+        const ctrl = isRight ? { x: w * 0.75, y: h * 0.44 } : { x: w * 0.46, y: h * 0.48 };
+        const end = isRight ? { x: gR - 18, y: boxT - 8 } : { x: gL + 18, y: boxT - 8 };
+        ctx.save();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(ballStart.x, ballStart.y);
+        ctx.quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y);
+        ctx.stroke();
+        ctx.restore();
+        const bp = quadBezier(ballStart, ctrl, end, progress);
+        drawBallSimple(bp.x, bp.y, 7);
       }
 
-      // Draw 4-man wall
+      // Draw 4-man wall (W)
       for (let i = 0; i < 4; i++) {
-        const wx = wallCenterX + (i - 1.5) * wallGap;
-        ctx.fillStyle = '#1d4ed8';
+        const wx = wallCenterX + (i - 1.5) * 20;
+        ctx.fillStyle = '#1e3a8a';
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(wx, wallY, 9, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
+        ctx.fill();
+        ctx.stroke();
         ctx.fillStyle = '#ffffff';
-        ctx.font = '900 9px "Noto Sans KR", sans-serif';
+        ctx.font = '900 10px "Noto Sans KR", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('W', wx, wallY);
       }
 
-      // Draw GK
+      // GK #1
       ctx.fillStyle = '#f5c518';
       ctx.strokeStyle = '#0b1120';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(gkX, gkY, 11, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#0b1120';
-      ctx.font = '900 10px "Noto Sans KR", sans-serif';
+      ctx.font = '900 11px "Noto Sans KR", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('1', gkX, gkY);
 
-      // Draw Kicker
-      const kickerX = isRightFoot ? ball.x - 24 : ball.x + 24;
-      const kickerY = ball.y + 18;
+      // Kicker
       ctx.fillStyle = '#dc2626';
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(kickerX, kickerY, 10, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+      ctx.arc(kickerX, kickerY, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 9px "Noto Sans KR", sans-serif';
-      ctx.fillText(isRightFoot ? 'R' : 'L', kickerX, kickerY);
+      ctx.font = '900 10px "Noto Sans KR", sans-serif';
+      ctx.fillText(isRight ? 'R' : 'L', kickerX, kickerY);
 
-      // Animate ball along primary curve
-      const prog = easeOut(clamp((t - 1.2) / 3.4, 0, 1));
-      const mainCurve = curves[curves.length - 1];
-      const bp = t < 1.2 ? ball : quadBezier(mainCurve.p0, mainCurve.p1, mainCurve.p2, prog);
-      drawBall(ctx, bp.x, bp.y, 7);
+      // Phase label & banner
+      const labelEl = document.getElementById('canvas-phase-label');
+      const labels = {
+        right_good: '오른발 키커 · 우측 벽(가까운 포스트)',
+        left_good: '왼발 키커 · 좌측 벽(먼 포스트)',
+        right_bad: '오른발 키커 · 좌측 벽(실수!)',
+        left_bad: '왼발 키커 · 우측 벽(실수!)'
+      };
+      labelEl.textContent = labels[fkScenario];
 
-      // Minimap sync
-      const mw = miniCanvas.width, mh = miniCanvas.height;
-      mctx.clearRect(0, 0, mw, mh);
-      mctx.fillStyle = '#070b14';
-      mctx.fillRect(0, 0, mw, mh);
-      mctx.fillStyle = isGoodWall ? '#34d399' : '#f43f5e';
-      mctx.font = 'bold 10px "Noto Sans KR", sans-serif';
-      mctx.textAlign = 'center';
-      mctx.fillText(isGoodWall ? '정석 벽 위치' : '벽 위치 실수!', mw * 0.5, mh * 0.42);
-      mctx.fillStyle = '#cbd5e1';
-      mctx.font = '9px "Noto Sans KR", sans-serif';
-      mctx.fillText(isRightFoot ? '오른발 감아차기' : '왼발 감아차기', mw * 0.5, mh * 0.65);
-
-      // Commentary & banner update
-      const stepEl = document.getElementById('commentary-step');
-      const titleEl = document.getElementById('commentary-title');
-      const bodyEl = document.getElementById('commentary-body');
-      const phaseLabel = document.getElementById('canvas-phase-label');
-
-      const info = {
-        right_good: {
-          step: '1번 정석',
-          title: '오른발 키커 · 우측 벽(가까운 포스트)',
-          body: '오른발 키커는 가까운 포스트 기준으로 4명 벽을 우측에 세우면, 감아차기 궤적이 수비벽에 가로막힙니다.',
-          banner: '수비벽 차단! (BLOCK!)',
-          ok: true
-        },
-        left_good: {
-          step: '2번 정석',
-          title: '왼발 키커 · 좌측 벽(먼 포스트)',
-          body: '왼발 키커일 때는 먼 포스트 기준으로 벽을 세워야 감아차기 ①·②번이 아웃되고 ③번은 키퍼가 세이브합니다.',
-          banner: '①·② 아웃 · ③ 세이브!',
-          ok: true
-        },
-        right_bad: {
-          step: '3번 실수',
-          title: '오른발 키커인데 좌측 벽을 세우면?',
-          body: '우측이 뻥 뚫려서 오른발 감아차기가 벽을 피해 골대로 너무 쉽게 들어갑니다!',
-          banner: '감아차기 실점 위험!',
-          ok: false
-        },
-        left_bad: {
-          step: '4번 실수',
-          title: '왼발 키커인데 우측 벽을 세우면?',
-          body: '좌측이 크게 열려 왼발 감아차기 코스를 내주게 됩니다!',
-          banner: '감아차기 실점 위험!',
-          ok: false
-        }
-      }[fkScenario];
-
-      stepEl.textContent = info.step;
-      titleEl.textContent = info.title;
-      phaseLabel.textContent = info.title;
-      bodyEl.textContent = info.body;
-
-      if (t >= 4.4) {
+      if (simTime >= 4.2) {
         resultBanner.classList.remove('opacity-0', 'scale-95');
         resultBanner.classList.add('opacity-100', 'scale-100');
-        resultBannerInner.textContent = info.banner;
-        resultBannerInner.className = info.ok
-          ? 'px-5 py-1.5 rounded-xl bg-emerald-500 text-obsidian-950 font-black text-sm sm:text-base shadow-2xl border-2 border-white'
-          : 'px-5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-sm sm:text-base shadow-2xl border-2 border-white';
+        if (fkScenario === 'right_good') {
+          resultBannerInner.textContent = '수비벽 차단! (BLOCK!)';
+          resultBannerInner.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white';
+        } else if (fkScenario === 'left_good') {
+          resultBannerInner.textContent = '①·② 아웃 · ③ 세이브!';
+          resultBannerInner.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white';
+        } else {
+          resultBannerInner.textContent = '감아차기 너무 쉬움! (실점 위험)';
+          resultBannerInner.className = 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white';
+        }
+      } else {
+        resultBanner.classList.add('opacity-0', 'scale-95');
+        resultBanner.classList.remove('opacity-100', 'scale-100');
+      }
+
+      // Minimap
+      const mw = miniCanvas.width, mh = miniCanvas.height;
+      mctx.clearRect(0, 0, mw, mh);
+      mctx.fillStyle = '#0b1120';
+      mctx.fillRect(0, 0, mw, mh);
+      mctx.fillStyle = isGood ? '#34d399' : '#fb7185';
+      mctx.font = '900 10px "Noto Sans KR", sans-serif';
+      mctx.textAlign = 'center';
+      mctx.fillText(isGood ? '정석 벽 위치' : '위험! 벽 실수', mw / 2, mh * 0.44);
+      mctx.fillStyle = '#cbd5e1';
+      mctx.font = '700 9px "Noto Sans KR", sans-serif';
+      mctx.fillText(isRight ? '오른발 감아차기' : '왼발 감아차기', mw / 2, mh * 0.68);
+    }
+
+    function drawBallSimple(x, y, r) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0b1120';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // Standard Tactical Pitch (Lesson 1)
+    // =========================================================================
+    function renderStandardPitch() {
+      const w = pitchCanvas.width;
+      const h = pitchCanvas.height;
+      const earlyCommit = document.getElementById('toggle-early-commit').checked;
+      const showShot = document.getElementById('toggle-shot-path').checked;
+
+      ctx.clearRect(0, 0, w, h);
+      const stripes = 8;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#246635' : '#1f592e';
+        ctx.fillRect((w / stripes) * i, 0, w / stripes, h);
+      }
+
+      const t = simTime;
+      let attX = -3.8, attY = 14.0, defX = -1.9, defY = 8.8, gkX = 0.0;
+      const shotStart = { x: 3.4, y: 12.6 };
+      const shotCtrl = { x: 4.8, y: 6.4 };
+      const shotEnd = { x: 2.95, y: 0.45 };
+      let ballX = attX + 0.65, ballY = attY - 0.55;
+
+      if (t < 2.2) {
+        const p = easeInOut(clamp(t / 2.2, 0, 1));
+        attX = lerp(-3.8, 0.2, p); attY = lerp(14.0, 13.3, p);
+        defX = lerp(-1.9, -0.35, p); defY = lerp(8.8, 8.2, p);
+        ballX = attX + 0.7; ballY = attY - 0.5;
+        gkX = lerp(0, 0.35, p);
+      } else if (t < 4.1) {
+        const p = easeInOut(clamp((t - 2.2) / 1.9, 0, 1));
+        attX = lerp(0.2, shotStart.x, p); attY = lerp(13.3, shotStart.y, p);
+        defX = lerp(-0.35, 0.35, p); defY = lerp(8.2, 7.6, p);
+        ballX = attX + 0.6; ballY = attY - 0.45;
+        gkX = earlyCommit ? lerp(0.35, -2.5, p) : lerp(0.35, 1.15, p);
+      } else {
+        const p = easeOut(clamp((t - 4.1) / 1.4, 0, 1));
+        attX = shotStart.x; attY = shotStart.y;
+        defX = 0.35; defY = 7.6;
+        const bp = quadBezier(shotStart, shotCtrl, shotEnd, p);
+        ballX = bp.x; ballY = bp.y;
+        gkX = earlyCommit ? lerp(-2.5, -3.1, p) : lerp(1.15, shotEnd.x, p);
+      }
+
+      const mapX = currentView === 'kicker'
+        ? px => w * 0.5 + px * (w * 0.052)
+        : px => w * 0.5 - px * (w * 0.056);
+      const mapY = currentView === 'kicker'
+        ? py => h * 0.20 + (py / 16.5) * (h * 0.68)
+        : py => h * 0.88 - py * (h * 0.042);
+
+      if (showShot) {
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(mapX(shotStart.x), mapY(shotStart.y));
+        ctx.quadraticCurveTo(mapX(shotCtrl.x), mapY(shotCtrl.y), mapX(shotEnd.x), mapY(shotEnd.y));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw entities (Keeper view puts Red #9 furthest, Blue #4 mid, Yellow GK #1 closest)
+      const drawDot = (x, y, r, fill, stroke, txt, txtColor) => {
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = txtColor;
+        ctx.font = '900 11px "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, x, y);
+      };
+
+      if (currentView === 'kicker') {
+        drawDot(mapX(gkX), mapY(0.85), 11, '#f5c518', '#0b1120', '1', '#0b1120');
+        drawDot(mapX(defX), mapY(defY), 12, '#1e3a8a', '#ffffff', '4', '#ffffff');
+        drawDot(mapX(attX), mapY(attY), 14, '#dc2626', '#ffffff', '9', '#ffffff');
+      } else {
+        drawDot(mapX(attX), mapY(attY), 10, '#dc2626', '#ffffff', '9', '#ffffff');
+        drawDot(mapX(defX), mapY(defY), 13, '#1e3a8a', '#ffffff', '4', '#ffffff');
+        drawDot(mapX(gkX), mapY(0.85), 15, '#f5c518', '#0b1120', '1', '#0b1120');
+      }
+
+      drawBallSimple(mapX(ballX), mapY(ballY), 7);
+
+      const labelEl = document.getElementById('canvas-phase-label');
+      if (t < 2.2) labelEl.textContent = '1단계: 우측으로 툭, 툭';
+      else if (t < 4.1) labelEl.textContent = '2단계: 반차단 & 상체 열림';
+      else labelEl.textContent = earlyCommit ? '3단계: 조기 쏠림 실점!' : '3단계: 다이빙 세이브!';
+
+      if (t >= 5.2) {
+        resultBanner.classList.remove('opacity-0', 'scale-95');
+        resultBanner.classList.add('opacity-100', 'scale-100');
+        resultBannerInner.textContent = earlyCommit ? '너무 일찍 쏠렸어요! (실점 위험)' : '나이스 세이브! (SAVE!)';
+        resultBannerInner.className = earlyCommit
+          ? 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white'
+          : 'px-3.5 py-1.5 rounded-xl bg-gold-400 text-obsidian-950 font-black text-xs sm:text-base shadow-xl border-2 border-white';
       } else {
         resultBanner.classList.add('opacity-0', 'scale-95');
         resultBanner.classList.remove('opacity-100', 'scale-100');
@@ -1577,14 +1153,10 @@
     function drawFrame() {
       const lesson = getActiveLesson();
       if (lesson && lesson.scenario === 'freekick') {
-        renderFreeKickPitch(simTime);
-        timelineSlider.value = simTime.toFixed(2);
-        return;
+        renderFreeKickPitch();
+      } else {
+        renderStandardPitch();
       }
-      const state = getSimState(simTime);
-      renderMainPitch(state);
-      renderMinimap(state);
-      updateCommentary(state);
       timelineSlider.value = simTime.toFixed(2);
     }
 
@@ -1610,62 +1182,39 @@
       document.getElementById('play-icon').textContent = val ? '⏸' : '▶';
       document.getElementById('play-label').textContent = val ? '일시정지' : '재생';
     }
-
     function togglePlay() {
       if (simTime >= DURATION - 0.05) simTime = 0;
       setPlaying(!isPlaying);
     }
-
     function replaySim() {
       simTime = 0;
       setPlaying(true);
       drawFrame();
     }
-
     function jumpTo(t) {
       simTime = clamp(t, 0, DURATION);
       drawFrame();
     }
-
     function setSpeed(s) {
       simSpeed = s;
       document.querySelectorAll('.speed-btn').forEach(btn => {
         const active = parseFloat(btn.dataset.speed) === s;
         btn.className = active
-          ? 'speed-btn px-2 py-1 rounded text-[11px] font-bold bg-obsidian-700 text-white cursor-pointer'
-          : 'speed-btn px-2 py-1 rounded text-[11px] font-bold text-slate-400 cursor-pointer';
+          ? 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-obsidian-700 text-white cursor-pointer'
+          : 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-400 cursor-pointer';
       });
     }
-
     function setView(view) {
       currentView = view;
       const gkBtn = document.getElementById('btn-view-gk');
       const kBtn = document.getElementById('btn-view-kicker');
       if (view === 'gk') {
-        gkBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-obsidian-950 transition cursor-pointer';
-        kBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
+        gkBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-gold-400 text-obsidian-950 transition cursor-pointer';
+        kBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
       } else {
-        kBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-obsidian-950 transition cursor-pointer';
-        gkBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
+        kBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black bg-gold-400 text-obsidian-950 transition cursor-pointer';
+        gkBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer';
       }
-      drawFrame();
-    }
-
-    function setFkScenario(val) {
-      fkScenario = val;
-      simTime = 0;
-      document.querySelectorAll('.fk-btn').forEach(btn => {
-        const active = btn.dataset.fk === val;
-        if (active) {
-          btn.className = val.includes('good')
-            ? 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white cursor-pointer'
-            : 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 text-white cursor-pointer';
-        } else {
-          btn.className = btn.dataset.fk.includes('bad')
-            ? 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-obsidian-800 text-rose-300 border border-obsidian-600 cursor-pointer'
-            : 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-obsidian-800 text-slate-300 border border-obsidian-600 cursor-pointer';
-        }
-      });
       drawFrame();
     }
 
@@ -1675,21 +1224,26 @@
       pitchCanvas.height = Math.max(200, Math.floor(pRect.height));
 
       const mRect = miniCanvas.getBoundingClientRect();
-      miniCanvas.width = Math.max(112, Math.floor(mRect.width));
-      miniCanvas.height = Math.max(84, Math.floor(mRect.height));
+      miniCanvas.width = Math.max(112, Math.floor(mRect.width || 128));
+      miniCanvas.height = Math.max(84, Math.floor(mRect.height || 96));
       drawFrame();
     }
 
     timelineSlider.addEventListener('input', e => {
-      simTime = parseFloat(e.target.value); setPlaying(false); drawFrame();
+      simTime = parseFloat(e.target.value);
+      setPlaying(false);
+      drawFrame();
     });
     document.getElementById('toggle-shot-path').addEventListener('change', drawFrame);
-    document.getElementById('toggle-early-commit').addEventListener('change', () => {
-      simTime = Math.min(simTime, 5.8); drawFrame();
-    });
+    document.getElementById('toggle-early-commit').addEventListener('change', drawFrame);
+
     window.addEventListener('resize', resizeCanvases);
     window.addEventListener('load', () => {
       loadStore();
+      applyModeUI();
+      renderSidebar();
+      renderEditorGrid();
+      syncActiveLessonUI();
       resizeCanvases();
       requestAnimationFrame(loop);
     });
