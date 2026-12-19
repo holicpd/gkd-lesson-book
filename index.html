@@ -143,7 +143,7 @@
             <div>
               <span class="text-[11px] font-bold text-gold-400 tracking-wide">실시간 전술 시뮬레이션</span>
               <h2 id="active-lesson-title" class="text-lg sm:text-xl font-black text-white mt-0.5">
-                프리킥 벽 세울때 많이 하는 실수
+                슛 전에 읽는다: 키커의 몸이 열리는 순간
               </h2>
             </div>
 
@@ -438,7 +438,7 @@
     ];
 
     let lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
-    let activeLessonId = 'lesson-2';
+    let activeLessonId = 'lesson-1';
     let checklist = [false, false, false];
 
     // Simulation state
@@ -824,326 +824,697 @@
     }
 
     // =========================================================================
-    // Free-kick Tactical Canvas (Lesson 2)
+    // Standard Tactical Pitch (Lesson 1 — Original Full Graphics)
     // =========================================================================
-    function setFkScenario(s) {
-      fkScenario = s;
-      document.querySelectorAll('.fk-btn').forEach(btn => {
-        const active = btn.dataset.fk === s;
-        btn.className = active
-          ? 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-600 text-white cursor-pointer'
-          : 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-obsidian-800 text-slate-300 border border-obsidian-700 cursor-pointer';
-      });
+    function getLesson1State(t) {
+      const earlyCommit = document.getElementById('toggle-early-commit').checked;
+      const lesson = getActiveLesson();
+      const isDribbleScenario = lesson && lesson.scenario === 'dribble';
+
+      const shotStart = { x: isDribbleScenario ? 4.2 : 3.4, y: 12.6 };
+      const shotCtrl  = { x: isDribbleScenario ? 5.6 : 4.8, y: 6.4 };
+      const shotEnd   = { x: 2.95, y: 0.45 };
+
+      let attX = -3.8, attY = 14.0, attKick = 0, attOpen = 0;
+      let defX = -1.9, defY = 8.8;
+      let gkX = 0.0, gkY = 0.85, gkDive = 0, gkDir = 1;
+      let ballX = attX + 0.65, ballY = attY - 0.55;
+
+      if (t < 2.2) {
+        const p = easeInOut(clamp(t / 2.2, 0, 1));
+        attX = lerp(-3.8, 0.2, p);
+        attY = lerp(14.0, 13.3, p);
+        defX = lerp(-1.9, -0.35, p);
+        defY = lerp(8.8, 8.2, p);
+        ballX = attX + 0.7;
+        ballY = attY - 0.5;
+        gkX = lerp(0.0, 0.35, p);
+      } else if (t < 4.1) {
+        const p = easeInOut(clamp((t - 2.2) / 1.9, 0, 1));
+        attX = lerp(0.2, shotStart.x, p);
+        attY = lerp(13.3, shotStart.y, p);
+        defX = lerp(-0.35, 0.35, p);
+        defY = lerp(8.2, 7.6, p);
+        attOpen = p;
+        attKick = clamp((p - 0.55) / 0.45, 0, 1);
+        ballX = attX + 0.6;
+        ballY = attY - 0.45;
+        gkX = earlyCommit ? lerp(0.35, -2.5, p) : lerp(0.35, 1.15, p);
+      } else {
+        const p = easeOut(clamp((t - 4.1) / 1.4, 0, 1));
+        attX = shotStart.x;
+        attY = shotStart.y;
+        defX = 0.35;
+        defY = 7.6;
+        attOpen = 1;
+        attKick = 1;
+        const bp = quadBezier(shotStart, shotCtrl, shotEnd, p);
+        ballX = bp.x;
+        ballY = bp.y;
+        if (earlyCommit) {
+          gkX = lerp(-2.5, -3.1, p);
+          gkDive = clamp(p * 1.1, 0, 1);
+          gkDir = -1;
+        } else {
+          const dp = easeOut(clamp((t - 4.18) / 1.05, 0, 1));
+          gkX = lerp(1.15, shotEnd.x, dp);
+          gkDive = dp;
+          gkDir = 1;
+        }
+      }
+
+      return {
+        t,
+        earlyCommit,
+        attacker: { x: attX, y: attY, kick: attKick, open: attOpen },
+        defender: { x: defX, y: defY },
+        gk: { x: gkX, y: gkY, dive: gkDive, dir: gkDir },
+        ball: { x: ballX, y: ballY },
+        shotStart, shotCtrl, shotEnd
+      };
+    }
+
+    function drawPitchBackground(c, w, h, view) {
+      const skyH = h * (view === 'kicker' ? 0.22 : 0.2);
+      const skyGrad = c.createLinearGradient(0, 0, 0, skyH);
+      skyGrad.addColorStop(0, '#9fc8d8');
+      skyGrad.addColorStop(1, '#dbece8');
+      c.fillStyle = skyGrad;
+      c.fillRect(0, 0, w, skyH);
+
+      c.fillStyle = '#1f4a37';
+      c.fillRect(0, skyH - h * 0.04, w, h * 0.04);
+
+      const grassGrad = c.createLinearGradient(0, skyH, 0, h);
+      grassGrad.addColorStop(0, '#367d47');
+      grassGrad.addColorStop(1, '#265c33');
+      c.fillStyle = grassGrad;
+      c.fillRect(0, skyH, w, h - skyH);
+
+      c.fillStyle = 'rgba(255,255,255,0.04)';
+      const stripes = 8;
+      for (let i = 0; i < stripes; i += 2) {
+        c.fillRect((w / stripes) * i, skyH, w / stripes, h - skyH);
+      }
+
+      c.strokeStyle = 'rgba(255,255,255,0.88)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(w * 0.14, skyH + h * 0.08);
+      c.lineTo(w * 0.86, skyH + h * 0.08);
+      c.lineTo(w * 0.96, h * 0.92);
+      c.lineTo(w * 0.04, h * 0.92);
+      c.closePath();
+      c.stroke();
+
+      if (view === 'kicker') {
+        const gL = w * 0.28, gR = w * 0.72, gT = skyH - h * 0.12, gB = skyH + h * 0.08;
+        c.fillStyle = 'rgba(255,255,255,0.12)';
+        c.fillRect(gL, gT, gR - gL, gB - gT);
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 3.5;
+        c.strokeRect(gL, gT, gR - gL, gB - gT);
+      }
+    }
+
+    function drawPlayer(c, x, y, scale, opts) {
+      c.save();
+      c.translate(x, y);
+
+      if (opts.dive && opts.dive > 0.02) {
+        const dir = opts.diveDir || 1;
+        c.rotate(dir * opts.dive * 1.15);
+        c.translate(0, -opts.dive * 8 * scale);
+      }
+
+      const s = scale;
+      c.fillStyle = 'rgba(0,0,0,0.22)';
+      c.beginPath();
+      c.ellipse(0, 4 * s, 14 * s, 5 * s, 0, 0, Math.PI * 2);
+      c.fill();
+
+      c.lineWidth = Math.max(2, 6 * s);
+      c.lineCap = 'round';
+      c.strokeStyle = opts.socks;
+      const kickSwing = (opts.kick || 0) * 14 * s;
+      c.beginPath();
+      c.moveTo(-5 * s, -18 * s);
+      c.lineTo(-6 * s, 0);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(5 * s, -18 * s);
+      c.lineTo(6 * s + kickSwing, -kickSwing * 0.35);
+      c.stroke();
+
+      c.fillStyle = opts.shorts;
+      c.fillRect(-10 * s, -24 * s, 20 * s, 11 * s);
+
+      c.fillStyle = opts.jersey;
+      c.beginPath();
+      c.roundRect(-12 * s, -48 * s, 24 * s, 26 * s, 6 * s);
+      c.fill();
+
+      c.strokeStyle = opts.jersey;
+      c.lineWidth = Math.max(2, 5.5 * s);
+      const armSpread = opts.isGK ? 22 * s : 16 * s;
+      const armY = opts.isGK ? -38 * s : -30 * s;
+      c.beginPath();
+      c.moveTo(-11 * s, -43 * s);
+      c.lineTo(-armSpread, armY);
+      c.moveTo(11 * s, -43 * s);
+      c.lineTo(armSpread, armY);
+      c.stroke();
+
+      if (opts.isGK) {
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(-armSpread, armY, 4.5 * s, 0, Math.PI * 2);
+        c.arc(armSpread, armY, 4.5 * s, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      c.fillStyle = '#f1c27d';
+      c.beginPath();
+      c.arc(0, -58 * s, 9.5 * s, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#1f2937';
+      c.beginPath();
+      if (opts.facing === 'back') {
+        c.arc(0, -59 * s, 9.8 * s, 0, Math.PI * 2);
+      } else {
+        c.arc(0, -61 * s, 9.8 * s, Math.PI, 0);
+      }
+      c.fill();
+
+      if (opts.facing !== 'back') {
+        c.fillStyle = '#111827';
+        c.beginPath();
+        c.arc(-3 * s, -57 * s, 1.3 * s, 0, Math.PI * 2);
+        c.arc(3 * s, -57 * s, 1.3 * s, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      c.fillStyle = opts.isGK ? '#143225' : '#ffffff';
+      c.font = `900 ${Math.max(8, Math.round(12 * s))}px "Noto Sans KR", sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(opts.number || '', 0, -35 * s);
+
+      c.restore();
+    }
+
+    function drawBallDetailed(c, x, y, r) {
+      c.save();
+      c.fillStyle = 'rgba(0,0,0,0.25)';
+      c.beginPath();
+      c.ellipse(x, y + r * 0.8, r * 0.9, r * 0.35, 0, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = '#111827';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = '#111827';
+      c.beginPath();
+      c.arc(x, y, r * 0.34, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    function renderStandardMinimap(state) {
+      const w = miniCanvas.width;
+      const h = miniCanvas.height;
+      mctx.clearRect(0, 0, w, h);
+
+      mctx.fillStyle = '#143225';
+      mctx.fillRect(0, 0, w, h);
+
+      const boxL = w * 0.1, boxR = w * 0.9, boxT = h * 0.16, boxB = h * 0.92;
+      mctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      mctx.lineWidth = 1.4;
+      mctx.strokeRect(boxL, boxT, boxR - boxL, boxB - boxT);
+
+      mctx.strokeStyle = '#ffffff';
+      mctx.lineWidth = 2.2;
+      mctx.strokeRect(w * 0.3, h * 0.06, w * 0.4, boxT - h * 0.06);
+
+      const mx = px => w * 0.5 + (px / 11) * (w * 0.38);
+      const my = py => boxT + (py / 16.5) * (boxB - boxT);
+
+      mctx.fillStyle = 'rgba(217, 119, 6, 0.38)';
+      mctx.beginPath();
+      mctx.moveTo(mx(state.defender.x), my(state.defender.y));
+      mctx.lineTo(w * 0.3, boxT);
+      mctx.lineTo(w * 0.5, boxT);
+      mctx.closePath();
+      mctx.fill();
+
+      if (document.getElementById('toggle-shot-path').checked) {
+        mctx.strokeStyle = '#38bdf8';
+        mctx.lineWidth = 1.8;
+        mctx.setLineDash([4, 3]);
+        mctx.beginPath();
+        mctx.moveTo(mx(state.shotStart.x), my(state.shotStart.y));
+        mctx.quadraticCurveTo(mx(state.shotCtrl.x), my(state.shotCtrl.y), mx(state.shotEnd.x), my(state.shotEnd.y));
+        mctx.stroke();
+        mctx.setLineDash([]);
+      }
+
+      mctx.fillStyle = '#f5c518';
+      mctx.beginPath(); mctx.arc(mx(state.gk.x), my(state.gk.y), 4.2, 0, Math.PI * 2); mctx.fill();
+      mctx.fillStyle = '#2563eb';
+      mctx.beginPath(); mctx.arc(mx(state.defender.x), my(state.defender.y), 4.2, 0, Math.PI * 2); mctx.fill();
+      mctx.fillStyle = '#ef4444';
+      mctx.beginPath(); mctx.arc(mx(state.attacker.x), my(state.attacker.y), 4.2, 0, Math.PI * 2); mctx.fill();
+      mctx.fillStyle = '#ffffff';
+      mctx.beginPath(); mctx.arc(mx(state.ball.x), my(state.ball.y), 2.5, 0, Math.PI * 2); mctx.fill();
+    }
+
+    function renderStandardPitch() {
+      const state = getLesson1State(simTime);
+      const w = pitchCanvas.width;
+      const h = pitchCanvas.height;
+      const scale = Math.min(w / 620, h / 360);
+      const showShot = document.getElementById('toggle-shot-path').checked;
+
+      ctx.clearRect(0, 0, w, h);
+      drawPitchBackground(ctx, w, h, currentView);
+
+      if (currentView === 'kicker') {
+        const kx = px => w * 0.5 + px * (w * 0.052);
+        const ky = py => h * 0.30 + (py / 16.5) * (h * 0.58);
+
+        const defX = kx(state.defender.x);
+        const defY = ky(state.defender.y);
+        const attX = kx(state.attacker.x);
+        const attY = ky(state.attacker.y);
+        const gY = h * 0.30;
+
+        ctx.fillStyle = 'rgba(110, 52, 18, 0.36)';
+        ctx.strokeStyle = 'rgba(20, 20, 20, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(defX, defY - 12);
+        ctx.lineTo(w * 0.28, gY);
+        ctx.lineTo(w * 0.5, gY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const p0 = { x: kx(state.shotStart.x), y: ky(state.shotStart.y) - 4 };
+        const p1 = { x: kx(state.shotCtrl.x), y: ky(state.shotCtrl.y) };
+        const p2 = { x: kx(state.shotEnd.x), y: gY - 8 * scale };
+
+        if (showShot) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = Math.max(3, scale * 3.8);
+          ctx.setLineDash([9, 6]);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawPlayer(ctx, kx(state.gk.x), gY + 6 * scale, scale * 0.85, {
+          jersey: '#f5c518', shorts: '#143225', socks: '#f5c518',
+          number: '1', facing: 'front', isGK: true, dive: state.gk.dive, diveDir: state.gk.dir
+        });
+
+        drawPlayer(ctx, defX, defY, scale * 0.96, {
+          jersey: '#1e3a8a', shorts: '#0f172a', socks: '#1e3a8a',
+          number: '4', facing: 'front'
+        });
+
+        drawPlayer(ctx, attX, attY, scale * 1.12, {
+          jersey: '#dc2626', shorts: '#f8fafc', socks: '#dc2626',
+          number: '9', facing: 'back', kick: state.attacker.kick, open: state.attacker.open
+        });
+
+        let bx = kx(state.ball.x), by = ky(state.ball.y);
+        if (state.t > 4.1) {
+          const bp = quadBezier(p0, p1, p2, easeOut(clamp((state.t - 4.1) / 1.4, 0, 1)));
+          bx = bp.x;
+          by = bp.y;
+        }
+        drawBallDetailed(ctx, bx, by, Math.max(6, scale * 7.5));
+      } else {
+        const mx = px => w * 0.5 - px * (w * 0.056);
+        const my = py => h * 0.88 - py * (h * 0.041);
+
+        const defX = mx(state.defender.x);
+        const defY = my(state.defender.y);
+        const attX = mx(state.attacker.x);
+        const attY = my(state.attacker.y);
+        const gY = h * 0.92;
+
+        ctx.fillStyle = 'rgba(110, 52, 18, 0.36)';
+        ctx.strokeStyle = 'rgba(20, 20, 20, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(defX, defY - 12);
+        ctx.lineTo(w * 0.5, gY);
+        ctx.lineTo(w * 0.92, gY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = `700 ${Math.max(9, Math.round(scale * 10))}px "Noto Sans KR", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('수비수가 절반만 막는 구역', (defX + w * 0.71) * 0.5, (defY + gY) * 0.54);
+
+        const p0 = { x: mx(state.shotStart.x), y: my(state.shotStart.y) - 4 };
+        const p1 = { x: mx(state.shotCtrl.x), y: my(state.shotCtrl.y) };
+        const p2 = { x: mx(state.shotEnd.x), y: h * 0.80 };
+
+        if (showShot) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = Math.max(3, scale * 3.8);
+          ctx.setLineDash([9, 6]);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawPlayer(ctx, attX, attY, scale * 0.72, {
+          jersey: '#dc2626', shorts: '#f8fafc', socks: '#dc2626',
+          number: '9', facing: 'front', kick: state.attacker.kick, open: state.attacker.open
+        });
+
+        let bx = mx(state.ball.x), by = my(state.ball.y);
+        if (state.t > 4.1) {
+          const bp = quadBezier(p0, p1, p2, easeOut(clamp((state.t - 4.1) / 1.4, 0, 1)));
+          bx = bp.x;
+          by = bp.y;
+          drawBallDetailed(ctx, bx, by, Math.max(6.5, scale * 8.2));
+        } else {
+          drawBallDetailed(ctx, bx, by, Math.max(5.5, scale * 6.5));
+        }
+
+        drawPlayer(ctx, defX, defY, scale * 0.96, {
+          jersey: '#1e3a8a', shorts: '#0f172a', socks: '#1e3a8a',
+          number: '4', facing: 'back'
+        });
+
+        let gkScreenX = mx(state.gk.x);
+        let gkScreenY = h * 0.91;
+        if (state.t > 4.1 && !state.earlyCommit) {
+          const dp = easeOut(clamp((state.t - 4.18) / 1.05, 0, 1));
+          gkScreenX = lerp(mx(1.15), p2.x, dp);
+          gkScreenY = lerp(h * 0.91, p2.y + 18, dp);
+        }
+        drawPlayer(ctx, gkScreenX, gkScreenY, scale * 1.12, {
+          jersey: '#f5c518', shorts: '#143225', socks: '#f5c518',
+          number: '1', facing: 'back', isGK: true, dive: state.gk.dive, diveDir: -state.gk.dir
+        });
+      }
+
+      renderStandardMinimap(state);
+
+      const labelEl = document.getElementById('canvas-phase-label');
+      if (state.t < 2.2) labelEl.textContent = '1단계: 우측으로 툭, 툭';
+      else if (state.t < 4.1) labelEl.textContent = '2단계: 반차단 & 상체 열림';
+      else labelEl.textContent = state.earlyCommit ? '3단계: 조기 쏠림 실점!' : '3단계: 다이빙 세이브!';
+
+      if (state.t >= 5.2) {
+        resultBanner.classList.remove('opacity-0', 'scale-95');
+        resultBanner.classList.add('opacity-100', 'scale-100');
+        resultBannerInner.textContent = state.earlyCommit ? '너무 일찍 쏠렸어요! (실점 위험)' : '나이스 세이브! (SAVE!)';
+        resultBannerInner.className = state.earlyCommit
+          ? 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white'
+          : 'px-3.5 py-1.5 rounded-xl bg-gold-400 text-obsidian-950 font-black text-xs sm:text-base shadow-xl border-2 border-white';
+      } else {
+        resultBanner.classList.add('opacity-0', 'scale-95');
+        resultBanner.classList.remove('opacity-100', 'scale-100');
+      }
+    }
+
+    // =========================================================================
+    // Free-Kick Tactical Pitch (Lesson 2 — 4 Wall Scenarios)
+    // =========================================================================
+    function setFkScenario(sc) {
+      fkScenario = sc;
       simTime = 0;
+      document.querySelectorAll('.fk-btn').forEach(btn => {
+        const active = btn.dataset.fk === sc;
+        const isGood = sc === 'right_good' || sc === 'left_good';
+        if (active) {
+          btn.className = isGood
+            ? 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-600 text-white cursor-pointer'
+            : 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-600 text-white cursor-pointer';
+        } else {
+          btn.className = 'fk-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-obsidian-800 text-slate-300 border border-obsidian-700 cursor-pointer';
+        }
+      });
       drawFrame();
     }
 
     function renderFreeKickPitch() {
       const w = pitchCanvas.width;
       const h = pitchCanvas.height;
-      ctx.clearRect(0, 0, w, h);
+      const scale = Math.min(w / 620, h / 360);
+      const showShot = document.getElementById('toggle-shot-path').checked;
 
-      // Grass stripes
-      const stripes = 8;
-      for (let i = 0; i < stripes; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#246635' : '#1f592e';
-        ctx.fillRect((w / stripes) * i, 0, w / stripes, h);
+      // Top-down green pitch background with grass stripes
+      ctx.clearRect(0, 0, w, h);
+      const grassGrad = ctx.createLinearGradient(0, 0, 0, h);
+      grassGrad.addColorStop(0, '#2a6f3e');
+      grassGrad.addColorStop(1, '#1e522d');
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      for (let i = 0; i < 8; i += 2) {
+        ctx.fillRect((w / 8) * i, 0, w / 8, h);
       }
 
-      // Penalty box
+      // Penalty box & Goal frame (top-down)
       const boxL = w * 0.14, boxR = w * 0.86, boxT = h * 0.18, boxB = h * 0.72;
+      const goalL = w * 0.32, goalR = w * 0.68, goalT = h * 0.08;
+
       ctx.strokeStyle = 'rgba(255,255,255,0.85)';
       ctx.lineWidth = 2;
       ctx.strokeRect(boxL, boxT, boxR - boxL, boxB - boxT);
 
-      // Goal
-      const gL = w * 0.34, gR = w * 0.66, gT = h * 0.08;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(goalL, goalT, goalR - goalL, boxT - goalT);
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 3;
-      ctx.strokeRect(gL, gT, gR - gL, boxT - gT);
+      ctx.strokeRect(goalL, goalT, goalR - goalL, boxT - goalT);
 
-      const isRight = fkScenario === 'right_good' || fkScenario === 'right_bad';
+      // Kicker & ball origin (outside right side of penalty box)
+      const ballOrigin = { x: w * 0.75, y: h * 0.81 };
+      const isRightFoot = fkScenario === 'right_good' || fkScenario === 'right_bad';
       const isGood = fkScenario === 'right_good' || fkScenario === 'left_good';
 
-      // Wall center X (fixed left_good shifted LEFT to 0.555!)
-      let wallCenterX = w * 0.64;
+      // Wall center X based on scenario
+      // right_good: near post (right), left_good: far post (left, shifted left to 0.555)
+      // right_bad: mistakenly left, left_bad: mistakenly right
+      let wallCenterX = w * 0.66;
       if (fkScenario === 'left_good') wallCenterX = w * 0.555;
-      if (fkScenario === 'right_bad') wallCenterX = w * 0.555;
-      if (fkScenario === 'left_bad') wallCenterX = w * 0.66;
-      const wallY = h * 0.52;
+      else if (fkScenario === 'right_bad') wallCenterX = w * 0.54;
+      else if (fkScenario === 'left_bad') wallCenterX = w * 0.67;
+      const wallY = h * 0.50;
 
-      const kickerX = w * 0.76, kickerY = h * 0.84;
-      const ballStart = { x: w * 0.74, y: h * 0.76 };
-      const gkX = isRight ? w * 0.44 : w * 0.58;
-      const gkY = boxT + 8;
-
-      // Sightlines from ball to goalposts
+      // Guide sightlines from ball to posts
       ctx.save();
       ctx.strokeStyle = 'rgba(245, 197, 24, 0.38)';
-      ctx.setLineDash([6, 5]);
       ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
       ctx.beginPath();
-      ctx.moveTo(ballStart.x, ballStart.y);
-      ctx.lineTo(isRight ? gR : gL, boxT);
-      ctx.moveTo(ballStart.x, ballStart.y);
-      ctx.lineTo(wallCenterX, wallY);
+      if (fkScenario === 'right_good' || fkScenario === 'left_bad') {
+        ctx.moveTo(ballOrigin.x, ballOrigin.y);
+        ctx.lineTo(goalR, boxT);
+        ctx.moveTo(ballOrigin.x, ballOrigin.y);
+        ctx.lineTo(w * 0.54, boxT);
+      } else {
+        ctx.moveTo(ballOrigin.x, ballOrigin.y);
+        ctx.lineTo(goalL, boxT);
+        ctx.moveTo(ballOrigin.x, ballOrigin.y);
+        ctx.lineTo(w * 0.62, boxT);
+      }
       ctx.stroke();
       ctx.restore();
 
-      const progress = easeOut(clamp((simTime - 1.2) / 3.4, 0, 1));
+      // GK position
+      let gkX = isRightFoot ? w * 0.44 : w * 0.58;
+      if (fkScenario === 'right_bad') gkX = w * 0.56;
+      if (fkScenario === 'left_bad') gkX = w * 0.42;
+      const gkY = boxT + 14 * scale;
+
+      // Shot trajectories per scenario
+      const paths = [];
+      let mainBallPath = null;
+      let phaseText = '';
+      let bannerText = '';
 
       if (fkScenario === 'right_good') {
-        const hit = { x: wallCenterX + 18, y: wallY + 4 };
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([7, 5]);
-        ctx.beginPath();
-        ctx.moveTo(ballStart.x, ballStart.y);
-        ctx.quadraticCurveTo(w * 0.74, h * 0.62, hit.x, hit.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        const bp = quadBezier(ballStart, { x: w * 0.74, y: h * 0.62 }, hit, progress);
-        drawBallSimple(bp.x, bp.y, 7);
+        phaseText = '오른발 키커 · 우측 벽(가까운 포스트)';
+        bannerText = '수비벽 차단! (BLOCK!)';
+        mainBallPath = {
+          p0: ballOrigin,
+          p1: { x: w * 0.77, y: h * 0.64 },
+          p2: { x: wallCenterX + 12 * scale, y: wallY + 8 * scale },
+          color: '#ef4444'
+        };
+        paths.push(mainBallPath);
       } else if (fkScenario === 'left_good') {
-        const paths = [
-          { ctrl: { x: w * 0.78, y: h * 0.42 }, end: { x: w * 0.78, y: h * 0.14 }, color: '#38bdf8', label: '① 아웃' },
-          { ctrl: { x: w * 0.69, y: h * 0.42 }, end: { x: w * 0.70, y: h * 0.13 }, color: '#38bdf8', label: '② 아웃' },
-          { ctrl: { x: w * 0.61, y: h * 0.42 }, end: { x: gkX + 4, y: gkY + 6 }, color: '#f5c518', label: '③ 세이브' }
-        ];
-        paths.forEach((p, idx) => {
+        phaseText = '왼발 키커 · 좌측 벽(먼 포스트)';
+        bannerText = '①·② 아웃 · ③ 세이브!';
+        paths.push({
+          p0: ballOrigin, p1: { x: w * 0.66, y: h * 0.40 }, p2: { x: w * 0.80, y: h * 0.08 },
+          color: '#38bdf8', label: '① 아웃', labelPos: { x: w * 0.81, y: h * 0.11 }
+        });
+        paths.push({
+          p0: ballOrigin, p1: { x: w * 0.61, y: h * 0.42 }, p2: { x: w * 0.71, y: h * 0.08 },
+          color: '#38bdf8', label: '② 아웃', labelPos: { x: w * 0.71, y: h * 0.10 }
+        });
+        mainBallPath = {
+          p0: ballOrigin, p1: { x: w * 0.56, y: h * 0.44 }, p2: { x: gkX + 6 * scale, y: gkY + 4 * scale },
+          color: '#f5c518', label: '③ 세이브', labelPos: { x: gkX - 42 * scale, y: gkY + 4 * scale }
+        };
+        paths.push(mainBallPath);
+      } else if (fkScenario === 'right_bad') {
+        phaseText = '오른발 키커 · 실수(좌측 벽)';
+        bannerText = '감아차기 실점 위험! (GOAL!)';
+        paths.push({
+          p0: ballOrigin, p1: { x: w * 0.75, y: h * 0.42 }, p2: { x: goalR - 14 * scale, y: goalT + 14 * scale },
+          color: '#f43f5e', label: '① 실점', labelPos: { x: goalR - 12 * scale, y: goalT - 6 * scale }
+        });
+        mainBallPath = {
+          p0: ballOrigin, p1: { x: w * 0.67, y: h * 0.45 }, p2: { x: w * 0.48, y: goalT + 14 * scale },
+          color: '#f43f5e', label: '② 실점', labelPos: { x: w * 0.48, y: goalT - 6 * scale }
+        };
+        paths.push(mainBallPath);
+      } else {
+        phaseText = '왼발 키커 · 실수(우측 벽)';
+        bannerText = '감아차기 실점 위험! (GOAL!)';
+        paths.push({
+          p0: ballOrigin, p1: { x: w * 0.42, y: h * 0.56 }, p2: { x: goalL + 16 * scale, y: goalT + 14 * scale },
+          color: '#f43f5e', label: '① 실점', labelPos: { x: goalL + 16 * scale, y: goalT - 6 * scale }
+        });
+        mainBallPath = {
+          p0: ballOrigin, p1: { x: w * 0.52, y: h * 0.52 }, p2: { x: w * 0.49, y: goalT + 14 * scale },
+          color: '#f43f5e', label: '② 실점', labelPos: { x: w * 0.49, y: goalT - 6 * scale }
+        };
+        paths.push(mainBallPath);
+      }
+
+      // Draw trajectory arcs
+      if (showShot) {
+        paths.forEach(pt => {
           ctx.save();
-          ctx.strokeStyle = p.color;
-          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = Math.max(2.5, 3 * scale);
           ctx.setLineDash([7, 5]);
           ctx.beginPath();
-          ctx.moveTo(ballStart.x, ballStart.y);
-          ctx.quadraticCurveTo(p.ctrl.x, p.ctrl.y, p.end.x, p.end.y);
+          ctx.moveTo(pt.p0.x, pt.p0.y);
+          ctx.quadraticCurveTo(pt.p1.x, pt.p1.y, pt.p2.x, pt.p2.y);
           ctx.stroke();
           ctx.restore();
 
-          ctx.fillStyle = p.color;
-          ctx.font = '900 11px "Noto Sans KR", sans-serif';
-          ctx.textAlign = idx === 2 ? 'right' : 'center';
-          const lx = idx === 2 ? gkX - 18 : p.end.x;
-          const ly = idx === 2 ? gkY + 12 : p.end.y - 6;
-          ctx.fillText(p.label, lx, ly);
+          if (pt.label && pt.labelPos) {
+            ctx.fillStyle = pt.color;
+            ctx.font = `900 ${Math.max(10, Math.round(11 * scale))}px "Noto Sans KR", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(pt.label, pt.labelPos.x, pt.labelPos.y);
+          }
         });
-        const bp = quadBezier(ballStart, paths[2].ctrl, paths[2].end, progress);
-        drawBallSimple(bp.x, bp.y, 7);
-      } else {
-        const ctrl = isRight ? { x: w * 0.75, y: h * 0.44 } : { x: w * 0.46, y: h * 0.48 };
-        const end = isRight ? { x: gR - 18, y: boxT - 8 } : { x: gL + 18, y: boxT - 8 };
-        ctx.save();
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([7, 5]);
-        ctx.beginPath();
-        ctx.moveTo(ballStart.x, ballStart.y);
-        ctx.quadraticCurveTo(ctrl.x, ctrl.y, end.x, end.y);
-        ctx.stroke();
-        ctx.restore();
-        const bp = quadBezier(ballStart, ctrl, end, progress);
-        drawBallSimple(bp.x, bp.y, 7);
       }
 
-      // Draw 4-man wall (W)
+      // Draw 4-man defensive wall (W)
+      const wallSpacing = 22 * scale;
       for (let i = 0; i < 4; i++) {
-        const wx = wallCenterX + (i - 1.5) * 20;
-        ctx.fillStyle = '#1e3a8a';
+        const wx = wallCenterX + (i - 1.5) * wallSpacing;
+        ctx.fillStyle = '#2563eb';
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(wx, wallY, 9, 0, Math.PI * 2);
+        ctx.arc(wx, wallY, 9.5 * scale, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+
         ctx.fillStyle = '#ffffff';
-        ctx.font = '900 10px "Noto Sans KR", sans-serif';
+        ctx.font = `900 ${Math.max(8, Math.round(9 * scale))}px "Noto Sans KR", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('W', wx, wallY);
       }
 
-      // GK #1
+      // Draw GK #1
       ctx.fillStyle = '#f5c518';
       ctx.strokeStyle = '#0b1120';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(gkX, gkY, 11, 0, Math.PI * 2);
+      ctx.arc(gkX, gkY, 11 * scale, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#0b1120';
-      ctx.font = '900 11px "Noto Sans KR", sans-serif';
+      ctx.font = `900 ${Math.max(9, Math.round(11 * scale))}px "Noto Sans KR", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('1', gkX, gkY);
 
-      // Kicker
+      // Draw Kicker (R or L)
+      const kickerX = isRightFoot ? ballOrigin.x - 16 * scale : ballOrigin.x + 18 * scale;
+      const kickerY = ballOrigin.y + 18 * scale;
       ctx.fillStyle = '#dc2626';
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(kickerX, kickerY, 11, 0, Math.PI * 2);
+      ctx.arc(kickerX, kickerY, 11 * scale, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 10px "Noto Sans KR", sans-serif';
-      ctx.fillText(isRight ? 'R' : 'L', kickerX, kickerY);
+      ctx.font = `900 ${Math.max(9, Math.round(11 * scale))}px "Noto Sans KR", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isRightFoot ? 'R' : 'L', kickerX, kickerY);
 
-      // Phase label & banner
-      const labelEl = document.getElementById('canvas-phase-label');
-      const labels = {
-        right_good: '오른발 키커 · 우측 벽(가까운 포스트)',
-        left_good: '왼발 키커 · 좌측 벽(먼 포스트)',
-        right_bad: '오른발 키커 · 좌측 벽(실수!)',
-        left_bad: '왼발 키커 · 우측 벽(실수!)'
-      };
-      labelEl.textContent = labels[fkScenario];
-
-      if (simTime >= 4.2) {
-        resultBanner.classList.remove('opacity-0', 'scale-95');
-        resultBanner.classList.add('opacity-100', 'scale-100');
-        if (fkScenario === 'right_good') {
-          resultBannerInner.textContent = '수비벽 차단! (BLOCK!)';
-          resultBannerInner.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white';
-        } else if (fkScenario === 'left_good') {
-          resultBannerInner.textContent = '①·② 아웃 · ③ 세이브!';
-          resultBannerInner.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white';
-        } else {
-          resultBannerInner.textContent = '감아차기 너무 쉬움! (실점 위험)';
-          resultBannerInner.className = 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white';
-        }
-      } else {
-        resultBanner.classList.add('opacity-0', 'scale-95');
-        resultBanner.classList.remove('opacity-100', 'scale-100');
+      // Animate ball along mainBallPath
+      let bx = ballOrigin.x;
+      let by = ballOrigin.y;
+      if (simTime > 1.8 && mainBallPath) {
+        const p = easeOut(clamp((simTime - 1.8) / 2.8, 0, 1));
+        const bp = quadBezier(mainBallPath.p0, mainBallPath.p1, mainBallPath.p2, p);
+        bx = bp.x;
+        by = bp.y;
       }
+      drawBallDetailed(ctx, bx, by, Math.max(5.5, 6.5 * scale));
 
-      // Minimap
-      const mw = miniCanvas.width, mh = miniCanvas.height;
+      // Update Desktop Minimap summary
+      const mw = miniCanvas.width;
+      const mh = miniCanvas.height;
       mctx.clearRect(0, 0, mw, mh);
       mctx.fillStyle = '#0b1120';
       mctx.fillRect(0, 0, mw, mh);
       mctx.fillStyle = isGood ? '#34d399' : '#fb7185';
-      mctx.font = '900 10px "Noto Sans KR", sans-serif';
+      mctx.font = '900 11px "Noto Sans KR", sans-serif';
       mctx.textAlign = 'center';
-      mctx.fillText(isGood ? '정석 벽 위치' : '위험! 벽 실수', mw / 2, mh * 0.44);
+      mctx.fillText(isGood ? '정석 벽 위치' : '잘못된 벽 위치', mw / 2, mh * 0.42);
       mctx.fillStyle = '#cbd5e1';
-      mctx.font = '700 9px "Noto Sans KR", sans-serif';
-      mctx.fillText(isRight ? '오른발 감아차기' : '왼발 감아차기', mw / 2, mh * 0.68);
-    }
+      mctx.font = '700 10px "Noto Sans KR", sans-serif';
+      mctx.fillText(isRightFoot ? '오른발 감아차기' : '왼발 감아차기', mw / 2, mh * 0.66);
 
-    function drawBallSimple(x, y, r) {
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#0b1120';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    // =========================================================================
-    // Standard Tactical Pitch (Lesson 1)
-    // =========================================================================
-    function renderStandardPitch() {
-      const w = pitchCanvas.width;
-      const h = pitchCanvas.height;
-      const earlyCommit = document.getElementById('toggle-early-commit').checked;
-      const showShot = document.getElementById('toggle-shot-path').checked;
-
-      ctx.clearRect(0, 0, w, h);
-      const stripes = 8;
-      for (let i = 0; i < stripes; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#246635' : '#1f592e';
-        ctx.fillRect((w / stripes) * i, 0, w / stripes, h);
-      }
-
-      const t = simTime;
-      let attX = -3.8, attY = 14.0, defX = -1.9, defY = 8.8, gkX = 0.0;
-      const shotStart = { x: 3.4, y: 12.6 };
-      const shotCtrl = { x: 4.8, y: 6.4 };
-      const shotEnd = { x: 2.95, y: 0.45 };
-      let ballX = attX + 0.65, ballY = attY - 0.55;
-
-      if (t < 2.2) {
-        const p = easeInOut(clamp(t / 2.2, 0, 1));
-        attX = lerp(-3.8, 0.2, p); attY = lerp(14.0, 13.3, p);
-        defX = lerp(-1.9, -0.35, p); defY = lerp(8.8, 8.2, p);
-        ballX = attX + 0.7; ballY = attY - 0.5;
-        gkX = lerp(0, 0.35, p);
-      } else if (t < 4.1) {
-        const p = easeInOut(clamp((t - 2.2) / 1.9, 0, 1));
-        attX = lerp(0.2, shotStart.x, p); attY = lerp(13.3, shotStart.y, p);
-        defX = lerp(-0.35, 0.35, p); defY = lerp(8.2, 7.6, p);
-        ballX = attX + 0.6; ballY = attY - 0.45;
-        gkX = earlyCommit ? lerp(0.35, -2.5, p) : lerp(0.35, 1.15, p);
-      } else {
-        const p = easeOut(clamp((t - 4.1) / 1.4, 0, 1));
-        attX = shotStart.x; attY = shotStart.y;
-        defX = 0.35; defY = 7.6;
-        const bp = quadBezier(shotStart, shotCtrl, shotEnd, p);
-        ballX = bp.x; ballY = bp.y;
-        gkX = earlyCommit ? lerp(-2.5, -3.1, p) : lerp(1.15, shotEnd.x, p);
-      }
-
-      const mapX = currentView === 'kicker'
-        ? px => w * 0.5 + px * (w * 0.052)
-        : px => w * 0.5 - px * (w * 0.056);
-      const mapY = currentView === 'kicker'
-        ? py => h * 0.20 + (py / 16.5) * (h * 0.68)
-        : py => h * 0.88 - py * (h * 0.042);
-
-      if (showShot) {
-        ctx.save();
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.moveTo(mapX(shotStart.x), mapY(shotStart.y));
-        ctx.quadraticCurveTo(mapX(shotCtrl.x), mapY(shotCtrl.y), mapX(shotEnd.x), mapY(shotEnd.y));
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Draw entities (Keeper view puts Red #9 furthest, Blue #4 mid, Yellow GK #1 closest)
-      const drawDot = (x, y, r, fill, stroke, txt, txtColor) => {
-        ctx.fillStyle = fill;
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = txtColor;
-        ctx.font = '900 11px "Noto Sans KR", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(txt, x, y);
-      };
-
-      if (currentView === 'kicker') {
-        drawDot(mapX(gkX), mapY(0.85), 11, '#f5c518', '#0b1120', '1', '#0b1120');
-        drawDot(mapX(defX), mapY(defY), 12, '#1e3a8a', '#ffffff', '4', '#ffffff');
-        drawDot(mapX(attX), mapY(attY), 14, '#dc2626', '#ffffff', '9', '#ffffff');
-      } else {
-        drawDot(mapX(attX), mapY(attY), 10, '#dc2626', '#ffffff', '9', '#ffffff');
-        drawDot(mapX(defX), mapY(defY), 13, '#1e3a8a', '#ffffff', '4', '#ffffff');
-        drawDot(mapX(gkX), mapY(0.85), 15, '#f5c518', '#0b1120', '1', '#0b1120');
-      }
-
-      drawBallSimple(mapX(ballX), mapY(ballY), 7);
-
-      const labelEl = document.getElementById('canvas-phase-label');
-      if (t < 2.2) labelEl.textContent = '1단계: 우측으로 툭, 툭';
-      else if (t < 4.1) labelEl.textContent = '2단계: 반차단 & 상체 열림';
-      else labelEl.textContent = earlyCommit ? '3단계: 조기 쏠림 실점!' : '3단계: 다이빙 세이브!';
-
-      if (t >= 5.2) {
+      // Phase badge & Result Banner
+      document.getElementById('canvas-phase-label').textContent = phaseText;
+      if (simTime >= 4.4) {
         resultBanner.classList.remove('opacity-0', 'scale-95');
         resultBanner.classList.add('opacity-100', 'scale-100');
-        resultBannerInner.textContent = earlyCommit ? '너무 일찍 쏠렸어요! (실점 위험)' : '나이스 세이브! (SAVE!)';
-        resultBannerInner.className = earlyCommit
-          ? 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white'
-          : 'px-3.5 py-1.5 rounded-xl bg-gold-400 text-obsidian-950 font-black text-xs sm:text-base shadow-xl border-2 border-white';
+        resultBannerInner.textContent = bannerText;
+        resultBannerInner.className = isGood
+          ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white text-center'
+          : 'px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-black text-xs sm:text-base shadow-xl border-2 border-white text-center';
       } else {
         resultBanner.classList.add('opacity-0', 'scale-95');
         resultBanner.classList.remove('opacity-100', 'scale-100');
